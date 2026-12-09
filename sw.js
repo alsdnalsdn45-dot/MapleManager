@@ -1,5 +1,5 @@
-const CACHE_NAME = 'maple-ledger-pwa-v1';
-const APP_SHELL = ['./', './index.html', './maple_ledger.html', './manifest.json'];
+const CACHE_NAME = 'maple-manager-pwa-v2';
+const APP_SHELL = ['./', './index.html', './maple_ledger.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
