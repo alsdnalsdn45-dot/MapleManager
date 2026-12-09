@@ -1293,6 +1293,18 @@
             <button type="button" data-add-meso="500000000" class="quick-meso px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">+5억</button>
             <button type="button" data-add-meso="1000000000" class="quick-meso px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">+10억</button>
           </div>
+          <div id="tx-meso-fee-wrap" class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-semibold text-slate-600">수수료:</span>
+              <button type="button" data-tx-fee="0" class="tx-fee-preset px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold transition">없음 0%</button>
+              <button type="button" data-tx-fee="3" class="tx-fee-preset px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">MVP 3%</button>
+              <button type="button" data-tx-fee="5" class="tx-fee-preset px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">일반 5%</button>
+            </div>
+            <div class="relative w-20">
+              <input id="tx-meso-fee" type="number" min="0" max="50" step="0.5" value="0" aria-label="수수료(%)" class="w-full pr-5 pl-2 py-1 text-xs font-bold text-right border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">%</span>
+            </div>
+          </div>
         </div>
 
         <!-- Date & Category -->
@@ -2776,16 +2788,35 @@
         document.getElementById('field-meso').classList.toggle('hidden', !isMesoInput);
         document.getElementById('field-minutes').classList.toggle('hidden', type !== 'meso');
         document.getElementById('field-pay').classList.toggle('hidden', isMesoInput);
+        const feeWrap = document.getElementById('tx-meso-fee-wrap');
+        if (feeWrap) feeWrap.classList.toggle('hidden', type !== 'meso');
         document.getElementById('tx-meso-label').textContent = type === 'meso_spend' ? '사용 메소 (기본 단위)' : '획득 메소 (기본 단위)';
         populateModalCategories(type);
         updateModalMesoPreview();
         updateKoreanUnitHints();
       }
 
+      function syncTxFeePresetUI(feeVal) {
+        document.querySelectorAll('.tx-fee-preset').forEach(btn => {
+          const isAct = parseFloat(btn.dataset.txFee) === parseFloat(feeVal);
+          btn.className = isAct
+            ? 'tx-fee-preset px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold transition'
+            : 'tx-fee-preset px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition';
+        });
+      }
+
       function updateModalMesoPreview() {
         const raw = parseFloat(document.getElementById('tx-meso').value) || 0;
-        const eok = Math.round((raw / EOK) * 100) / 100;
-        document.getElementById('tx-meso-preview').textContent = `${formatKoreanUnit(raw, '메소')} (≈ ${formatKRW(mesoToKRW(eok))})`;
+        const feeEl = document.getElementById('tx-meso-fee');
+        const feePct = (modalType === 'meso' && feeEl) ? Math.max(0, Math.min(50, parseFloat(feeEl.value) || 0)) : 0;
+        if (feeEl) syncTxFeePresetUI(feePct);
+        const netRaw = Math.round(raw * (1 - feePct / 100));
+        const netEok = Math.round((netRaw / EOK) * 1000) / 1000;
+        if (modalType === 'meso' && feePct > 0) {
+          document.getElementById('tx-meso-preview').textContent = `실수령 ${formatKoreanUnit(netRaw, '메소')} (-${feePct}% · ≈ ${formatKRW(mesoToKRW(netEok))})`;
+        } else {
+          document.getElementById('tx-meso-preview').textContent = `${formatKoreanUnit(raw, '메소')} (≈ ${formatKRW(mesoToKRW(netEok))})`;
+        }
       }
 
       function openTxModal(rec) {
@@ -2795,7 +2826,11 @@
           document.getElementById('tx-id').value = rec.id;
           setModalType(rec.type);
           document.getElementById('tx-krw').value = rec.krw || '';
-          document.getElementById('tx-meso').value = rec.meso ? Math.round(rec.meso * EOK) : '';
+          const initFee = rec.type === 'meso' ? (Number(rec.feePct) || 0) : 0;
+          const feeEl = document.getElementById('tx-meso-fee');
+          if (feeEl) feeEl.value = initFee;
+          const grossM = rec.grossMeso !== undefined ? Number(rec.grossMeso) : Number(rec.meso);
+          document.getElementById('tx-meso').value = grossM ? Math.round(grossM * EOK) : '';
           document.getElementById('tx-date').value = rec.date;
           document.getElementById('tx-category').value = rec.category;
           document.getElementById('tx-char').value = rec.char || '';
@@ -2809,6 +2844,8 @@
           setModalType(activeTab === 'cash' ? 'spend' : 'meso');
           document.getElementById('tx-krw').value = '';
           document.getElementById('tx-meso').value = '';
+          const feeEl = document.getElementById('tx-meso-fee');
+          if (feeEl) feeEl.value = 0;
           const day = (currentYear === 2026 && currentMonth === 12) ? '08' : '01';
           document.getElementById('tx-date').value = `${getMonthPrefix(currentYear, currentMonth)}-${day}`;
           document.getElementById('tx-char').value = '본캐';
@@ -3174,6 +3211,13 @@
         btn.addEventListener('click', () => setModalType(btn.dataset.modalType));
       });
       document.getElementById('tx-meso').addEventListener('input', updateModalMesoPreview);
+      document.getElementById('tx-meso-fee').addEventListener('input', updateModalMesoPreview);
+      document.querySelectorAll('.tx-fee-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('tx-meso-fee').value = btn.dataset.txFee;
+          updateModalMesoPreview();
+        });
+      });
 
       document.querySelectorAll('.quick-krw').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3195,19 +3239,24 @@
         const id = document.getElementById('tx-id').value;
         const isMesoType = modalType === 'meso' || modalType === 'meso_spend';
         const krw = isMesoType ? 0 : (parseInt(document.getElementById('tx-krw').value, 10) || 0);
-        const meso = isMesoType ? Math.round(((parseFloat(document.getElementById('tx-meso').value) || 0) / EOK) * 1000) / 1000 : 0;
+        const grossMeso = isMesoType ? Math.round(((parseFloat(document.getElementById('tx-meso').value) || 0) / EOK) * 1000) / 1000 : 0;
+        const feePct = modalType === 'meso' ? Math.max(0, Math.min(50, parseFloat(document.getElementById('tx-meso-fee').value) || 0)) : 0;
+        const meso = modalType === 'meso' ? Math.round(grossMeso * (1 - feePct / 100) * 1000) / 1000 : grossMeso;
         const date = document.getElementById('tx-date').value;
         const category = document.getElementById('tx-category').value;
         const charName = document.getElementById('tx-char').value.trim();
         const mins = modalType === 'meso' ? (parseInt(document.getElementById('tx-minutes').value, 10) || 0) : 0;
         const pay = isMesoType ? '' : document.getElementById('tx-pay').value;
-        const memo = document.getElementById('tx-memo').value.trim();
+        let memo = document.getElementById('tx-memo').value.trim();
 
-        if (isMesoType && meso <= 0) { showToast('메소 금액을 입력해 주세요.'); return; }
+        if (isMesoType && grossMeso <= 0) { showToast('메소 금액을 입력해 주세요.'); return; }
         if (!isMesoType && krw <= 0) { showToast('원화 금액을 입력해 주세요.'); return; }
         if (!date || !memo) return;
+        if (modalType === 'meso' && feePct > 0 && !memo.includes('수수료')) {
+          memo = `${memo} (수수료 ${feePct}% 차감)`;
+        }
 
-        const payload = { id: id || ('r_' + Date.now()), type: modalType, date, krw, meso, category, char: charName, pay, mins, memo };
+        const payload = { id: id || ('r_' + Date.now()), type: modalType, date, krw, meso, ...(feePct > 0 ? { grossMeso, feePct } : {}), category, char: charName, pay, mins, memo };
         if (id) {
           const idx = state.records.findIndex(r => r.id === id);
           if (idx !== -1) state.records[idx] = payload;
