@@ -1284,7 +1284,7 @@
             <span id="tx-meso-preview" class="text-xs font-semibold text-emerald-600">0억 (≈ 0원)</span>
           </div>
           <div class="relative">
-            <input id="tx-meso" type="number" step="1000000" min="0" placeholder="예: 150000000" class="w-full pr-12 pl-3.5 py-2.5 text-lg font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
+            <input id="tx-meso" type="number" step="1" min="1" placeholder="예: 150000000" class="w-full pr-12 pl-3.5 py-2.5 text-lg font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500" />
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">메소</span>
           </div>
           <div class="flex flex-wrap gap-1.5 mt-2">
@@ -2232,6 +2232,16 @@
       let farmTotalMesoTouched = false;
       let farmTotalFragTouched = false;
 
+      function adjustHoldMeso(deltaRaw) {
+        const d = Math.round(Number(deltaRaw) || 0);
+        if (!d) return;
+        if (!state.farmBaseline) state.farmBaseline = { meso: 0, frag: 0 };
+        let cur = Number(state.farmBaseline.meso) || 0;
+        if (cur > 0 && cur < 100000) cur = Math.round(cur * EOK);
+        state.farmBaseline.meso = Math.max(0, Math.round(cur + d));
+        syncFarmBaselineInputs();
+      }
+
       function syncFarmBaselineInputs() {
         const base = state.farmBaseline || { meso: 0, frag: 0 };
         // Auto-migrate old 억-unit baseline if < 100000
@@ -2811,7 +2821,7 @@
         const feePct = (modalType === 'meso' && feeEl) ? Math.max(0, Math.min(50, parseFloat(feeEl.value) || 0)) : 0;
         if (feeEl) syncTxFeePresetUI(feePct);
         const netRaw = Math.round(raw * (1 - feePct / 100));
-        const netEok = Math.round((netRaw / EOK) * 1000) / 1000;
+        const netEok = netRaw / EOK;
         if (modalType === 'meso' && feePct > 0) {
           document.getElementById('tx-meso-preview').textContent = `실수령 ${formatKoreanUnit(netRaw, '메소')} (-${feePct}% · ≈ ${formatKRW(mesoToKRW(netEok))})`;
         } else {
@@ -2846,8 +2856,7 @@
           document.getElementById('tx-meso').value = '';
           const feeEl = document.getElementById('tx-meso-fee');
           if (feeEl) feeEl.value = 0;
-          const day = (currentYear === 2026 && currentMonth === 12) ? '08' : '01';
-          document.getElementById('tx-date').value = `${getMonthPrefix(currentYear, currentMonth)}-${day}`;
+          document.getElementById('tx-date').value = getTodayKST();
           document.getElementById('tx-char').value = '본캐';
           document.getElementById('tx-minutes').value = '';
           document.getElementById('tx-pay').value = '넥슨캐시';
@@ -3239,9 +3248,11 @@
         const id = document.getElementById('tx-id').value;
         const isMesoType = modalType === 'meso' || modalType === 'meso_spend';
         const krw = isMesoType ? 0 : (parseInt(document.getElementById('tx-krw').value, 10) || 0);
-        const grossMeso = isMesoType ? Math.round(((parseFloat(document.getElementById('tx-meso').value) || 0) / EOK) * 1000) / 1000 : 0;
+        const rawMesoInput = isMesoType ? Math.round(parseFloat(document.getElementById('tx-meso').value) || 0) : 0;
+        const grossMeso = isMesoType ? rawMesoInput / EOK : 0;
         const feePct = modalType === 'meso' ? Math.max(0, Math.min(50, parseFloat(document.getElementById('tx-meso-fee').value) || 0)) : 0;
-        const meso = modalType === 'meso' ? Math.round(grossMeso * (1 - feePct / 100) * 1000) / 1000 : grossMeso;
+        const netMesoRaw = modalType === 'meso' ? Math.round(rawMesoInput * (1 - feePct / 100)) : rawMesoInput;
+        const meso = isMesoType ? netMesoRaw / EOK : 0;
         const date = document.getElementById('tx-date').value;
         const category = document.getElementById('tx-category').value;
         const charName = document.getElementById('tx-char').value.trim();
@@ -3257,12 +3268,21 @@
         }
 
         const payload = { id: id || ('r_' + Date.now()), type: modalType, date, krw, meso, ...(feePct > 0 ? { grossMeso, feePct } : {}), category, char: charName, pay, mins, memo };
+        const newMesoDelta = modalType === 'meso' ? Math.round(meso * EOK) : (modalType === 'meso_spend' ? -Math.round(meso * EOK) : 0);
         if (id) {
           const idx = state.records.findIndex(r => r.id === id);
-          if (idx !== -1) state.records[idx] = payload;
+          if (idx !== -1) {
+            const oldRec = state.records[idx];
+            const oldMesoDelta = oldRec.type === 'meso'
+              ? Math.round((Number(oldRec.meso) || 0) * EOK)
+              : (oldRec.type === 'meso_spend' ? -Math.round((Number(oldRec.meso) || 0) * EOK) : 0);
+            adjustHoldMeso(newMesoDelta - oldMesoDelta);
+            state.records[idx] = payload;
+          }
           showToast('기록이 수정되었습니다.');
         } else {
           state.records.push(payload);
+          adjustHoldMeso(newMesoDelta);
           showToast('새 내역이 기록되었습니다.');
         }
 
@@ -3286,6 +3306,11 @@
           openTxModal(rec);
         } else if (btn.dataset.action === 'delete') {
           openConfirm('내역 삭제', `"${rec.memo}" 내역을 삭제할까요?`, () => {
+            if (rec.type === 'meso') {
+              adjustHoldMeso(-Math.round((Number(rec.meso) || 0) * EOK));
+            } else if (rec.type === 'meso_spend') {
+              adjustHoldMeso(Math.round((Number(rec.meso) || 0) * EOK));
+            }
             state.records = state.records.filter(r => r.id !== rec.id);
             saveState();
             renderAll();
@@ -3336,9 +3361,10 @@
           mins: 0,
           memo: `보스 드랍 판매: ${desc}`
         });
+        adjustHoldMeso(Math.round(totalMeso * EOK));
         saveState();
         renderAll();
-        showToast(`보스 드랍 실수령 ${formatMeso(totalMeso)}이 장부에 기록되었습니다.`);
+        showToast(`보스 드랍 실수령 ${formatMeso(totalMeso)}이 장부·보유 메소에 반영되었습니다.`);
       });
 
       // Cash Tab Events
@@ -5880,6 +5906,7 @@
         bossList.forEach(b => {
           state.schedLoggedBosses[getBossLogKey(profile.charName, b)] = todayStr;
         });
+        if (grandTotal > 0) adjustHoldMeso(Math.round(grandTotal * EOK));
         saveState();
         renderAll();
         renderSchedulerSection();
