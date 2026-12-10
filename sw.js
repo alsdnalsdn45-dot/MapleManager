@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maple-manager-pwa-v2';
+const CACHE_NAME = 'maple-manager-pwa-v3';
 const APP_SHELL = ['./', './index.html', './maple_ledger.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -26,8 +26,10 @@ self.addEventListener('fetch', event => {
   ) {
     return;
   }
+  const isHtml = event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/');
+  const reqToFetch = isHtml ? new Request(event.request, { cache: 'no-store' }) : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(reqToFetch)
       .then(res => {
         if (res && res.status === 200 && url.startsWith(self.location.origin)) {
           const copy = res.clone();

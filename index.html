@@ -75,6 +75,10 @@
         </div>
 
         <!-- PWA Install Button -->
+        <button id="btn-app-update" type="button" title="GitHub 최신 버전으로 앱 안에서 바로 업데이트 (데이터 유지)" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-slate-200 transition shrink-0">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">업데이트</span>
+        </button>
         <button id="btn-install-pwa" type="button" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-xs transition shrink-0" title="모바일·PC 앱으로 설치">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span class="hidden sm:inline">앱 설치</span>
@@ -7626,6 +7630,27 @@ function doPost(e) {
             mLink.rel = 'manifest';
             mLink.href = 'manifest.json';
             document.head.appendChild(mLink);
+
+            async function applyInAppUpdate() {
+              showToast('최신 버전을 확인하고 있습니다...');
+              try {
+                if ('caches' in window) {
+                  const keys = await caches.keys();
+                  await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                  const regs = await navigator.serviceWorker.getRegistrations();
+                  await Promise.all(regs.map(r => r.update().catch(() => {})));
+                }
+              } catch (_) {}
+              const url = new URL(window.location.href);
+              url.searchParams.set('v', String(Date.now()));
+              window.location.replace(url.toString());
+            }
+            const btnAppUpdate = document.getElementById('btn-app-update');
+            if (btnAppUpdate) {
+              btnAppUpdate.addEventListener('click', applyInAppUpdate);
+            }
 
             if ('serviceWorker' in navigator) {
               navigator.serviceWorker.register('./sw.js').catch(() => {});
