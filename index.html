@@ -841,10 +841,10 @@
                     <label for="mp-epic-coin" class="block text-xs font-semibold text-slate-600">획득 코인 (개당 4,000만)</label>
                   </div>
                   <div class="relative">
-                    <input id="mp-epic-coin" type="number" min="0" step="1" value="2" class="w-full pr-8 pl-3 py-2 text-xs font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500" />
+                    <input id="mp-epic-coin" type="number" min="0" step="1" value="4" class="w-full pr-8 pl-3 py-2 text-xs font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500" />
                     <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">개</span>
                   </div>
-                  <p id="hint-mp-epic-coin" class="text-[11px] font-semibold text-amber-700 mt-1 tabular-nums">= 8,000만 메소</p>
+                  <p id="hint-mp-epic-coin" class="text-[11px] font-semibold text-amber-700 mt-1 tabular-nums">= 1억 6,000만 메소</p>
                 </div>
                 <div>
                   <label for="mp-epic-frag" class="block text-xs font-semibold text-slate-600 mb-1">획득 솔 에르다 조각 (선택)</label>
@@ -1556,6 +1556,7 @@
           { name: '스타포스 · 강화', color: '#f43f5e', icon: 'sparkles' },
           { name: '장비 · 경매장 구매', color: '#6366f1', icon: 'shopping-bag' },
           { name: '잠재 · 에디 재설정', color: '#ec4899', icon: 'refresh-cw' },
+          { name: '메소마켓 · 메포', color: '#8b5cf6', icon: 'coins' },
           { name: '코디 · 소비 · 기타', color: '#f59e0b', icon: 'coins' }
         ],
         spend: [
@@ -1573,6 +1574,8 @@
           { name: '몬스터파크 핸즈', color: '#0ea5e9', icon: 'sparkles' },
           { name: '조각 · 보스 드랍', color: '#06b6d4', icon: 'gem' },
           { name: '경매장 · 장사', color: '#8b5cf6', icon: 'store' },
+          { name: '메소마켓 · 메포', color: '#8b5cf6', icon: 'coins' },
+          { name: '에픽던전 보상', color: '#7c3aed', icon: 'sparkles' },
           { name: '이벤트 · 기타 메소', color: '#64748b', icon: 'gift' }
         ],
         cashout: [
@@ -3289,7 +3292,7 @@
         const mesoEok = mesoRaw / EOK;
         const ratePerEok = Math.max(0, parseFloat(document.getElementById('mp-rate-eok').value) || 0);
         const grossMP = Math.round(mesoEok * ratePerEok);
-        const feeMP = mpTradeType === 'sell' ? Math.ceil(grossMP * 0.01) : 0;
+        const feeMP = mpTradeType === 'sell' ? Math.floor(grossMP * 0.01) : 0;
         const netMP = mpTradeType === 'sell' ? Math.max(0, grossMP - feeMP) : grossMP;
         const unitRate = mesoEok > 0 ? Math.round((netMP / mesoEok) * 10) / 10 : 0;
 
@@ -3536,9 +3539,10 @@
             showToast('에픽던전 리워드 구매에 사용한 메이플포인트를 입력해 주세요.');
             return;
           }
+          const mpLogId = 'mp_' + Date.now();
           if (!Array.isArray(state.maplePointLogs)) state.maplePointLogs = [];
           state.maplePointLogs.push({
-            id: 'mp_' + Date.now(),
+            id: mpLogId,
             date,
             type: 'epic',
             dungeon,
@@ -3549,13 +3553,37 @@
             memo,
             appliedToBalance: applyBal
           });
+          if (coinMesoRaw > 0) {
+            upsertApiRecord({
+              syncKey: mpLogId,
+              type: 'meso',
+              date,
+              krw: 0,
+              meso: coinMesoRaw / EOK,
+              fragCount: epicFrag,
+              category: '에픽던전 보상',
+              char: state.defaultCharName || '',
+              memo: `${dungeon} 리워드 보상 (-${epicMP.toLocaleString('ko-KR')} MP · 코인 ${epicCoin}개)${memo ? ' · ' + memo : ''}`
+            });
+          } else {
+            upsertApiRecord({
+              syncKey: mpLogId,
+              type: 'spend',
+              date,
+              krw: epicMP,
+              meso: 0,
+              category: '패스 · 멤버십',
+              char: state.defaultCharName || '',
+              memo: `${dungeon} 리워드 보상 (-${epicMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
+            });
+          }
           if (applyBal) {
             state.maplePoints = Math.max(0, (Number(state.maplePoints) || 0) - epicMP);
             if (coinMesoRaw > 0) adjustHoldMeso(coinMesoRaw);
             if (epicFrag > 0) adjustHoldFrag(epicFrag);
           }
           applyEpicDungeonDefaultMP(true);
-          document.getElementById('mp-epic-coin').value = '2';
+          document.getElementById('mp-epic-coin').value = '4';
           document.getElementById('mp-epic-frag').value = '';
           document.getElementById('mp-memo').value = '';
           saveState();
@@ -3573,12 +3601,13 @@
         }
         const mesoEok = mesoRaw / EOK;
         const grossMP = Math.round(mesoEok * ratePerEok);
-        const feeMP = mpTradeType === 'sell' ? Math.ceil(grossMP * 0.01) : 0;
+        const feeMP = mpTradeType === 'sell' ? Math.floor(grossMP * 0.01) : 0;
         const netMP = mpTradeType === 'sell' ? Math.max(0, grossMP - feeMP) : grossMP;
 
+        const mpLogId = 'mp_' + Date.now();
         if (!Array.isArray(state.maplePointLogs)) state.maplePointLogs = [];
         state.maplePointLogs.push({
-          id: 'mp_' + Date.now(),
+          id: mpLogId,
           date,
           type: mpTradeType,
           mesoRaw,
@@ -3589,6 +3618,18 @@
           netMP,
           memo,
           appliedToBalance: applyBal
+        });
+        upsertApiRecord({
+          syncKey: mpLogId,
+          type: mpTradeType === 'buy' ? 'meso' : 'meso_spend',
+          date,
+          krw: 0,
+          meso: mesoRaw / EOK,
+          category: '메소마켓 · 메포',
+          char: state.defaultCharName || '',
+          memo: mpTradeType === 'buy'
+            ? `메소마켓 구매 (-${netMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
+            : `메소마켓 판매 (+${netMP.toLocaleString('ko-KR')} MP, 수수료 ${feeMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
         });
 
         if (applyBal) {
@@ -3641,6 +3682,9 @@
           }
         }
         state.maplePointLogs.splice(idx, 1);
+        if (Array.isArray(state.records)) {
+          state.records = state.records.filter(r => r.syncKey !== String(log.id));
+        }
         saveState();
         renderAll();
         if (window.lucide) lucide.createIcons();
@@ -4307,7 +4351,7 @@
 
       function renderFetchedHistory() {}
 
-      function upsertApiRecord({ syncKey, type, date, krw, meso, category, char, memo }) {
+      function upsertApiRecord({ syncKey, type, date, krw, meso, fragCount, category, char, memo }) {
         if (!Array.isArray(state.records)) state.records = [];
         const existingIdx = state.records.findIndex(r => r.syncKey === syncKey);
         const nowTime = new Date().toTimeString().slice(0, 5);
@@ -4318,6 +4362,7 @@
           date,
           krw: Number(krw) || 0,
           meso: Number(meso) || 0,
+          ...(Number(fragCount) > 0 ? { fragCount: Number(fragCount) } : {}),
           category,
           char: char || 'API 자동집계',
           pay: type === 'spend' ? '넥슨캐시' : '',
