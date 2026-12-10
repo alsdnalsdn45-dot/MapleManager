@@ -162,6 +162,11 @@
           <span class="text-violet-800 font-medium">MP</span>
           <span id="hint-header-mp" class="text-[11px] font-bold text-violet-700 whitespace-nowrap hidden"></span>
         </div>
+        <a id="btn-header-scouter" href="https://maplescouter.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 transition whitespace-nowrap" title="현재 캐릭터 환산주스탯 조회">
+          <span id="header-char-avatar-wrap" class="hidden w-7 h-7 rounded-lg overflow-hidden bg-white border border-sky-200 inline-flex items-center justify-center shrink-0"><img id="header-char-avatar" src="" alt="" class="w-full h-full object-contain scale-[2.2] origin-center pointer-events-none" /></span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+          <span>환산주스탯</span>
+        </a>
         <button id="btn-header-sheet-sync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100">
           <span id="header-sheet-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="header-sheet-text">시트 미연동</span>
@@ -897,10 +902,13 @@
 
         <!-- Asset Valuation Summary Strip -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <p class="text-xs font-medium text-slate-500">조회 중인 캐릭터</p>
-            <p id="equip-char-title" class="text-sm font-bold text-slate-900 mt-1 truncate">예시 캐릭터 (Lv.282 아델)</p>
-            <p id="equip-char-sub" class="text-xs text-slate-500 mt-0.5">장착 중: 프리셋 1 · 총 0개 고유 장비</p>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+            <span id="equip-char-avatar-wrap" class="hidden w-20 h-20 rounded-2xl overflow-hidden bg-white border border-slate-200 inline-flex items-center justify-center shrink-0 shadow-xs"><img id="equip-char-avatar" src="" alt="" class="w-full h-full object-contain scale-[2.2] origin-center pointer-events-none" /></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium text-slate-500">조회 중인 캐릭터</p>
+              <p id="equip-char-title" class="text-sm font-bold text-slate-900 mt-0.5 truncate">예시 캐릭터 (Lv.282 아델)</p>
+              <p id="equip-char-sub" class="text-xs text-slate-500 mt-0.5 truncate">장착 중: 프리셋 1 · 총 0개 고유 장비</p>
+            </div>
           </div>
           <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
             <p class="text-xs font-medium text-amber-900">전체 고유 장비 예상 가치 (중복 제외)</p>
@@ -1531,10 +1539,14 @@
           autoSync: true,
           autoSyncIntervalMins: 15,
           itemIconCache: {},
+          charImageCache: {},
+          hexaIconCache: {},
           schedLoggedBosses: {},
           cloudSync: { url: '', autoSync: true, lastSyncedAt: '', updatedAt: 0 },
           hexaData: null,
           enhancementHistory: null,
+          enhItemLevels: {},
+          enhItemManualMeso: {},
           lastSyncAt: '',
           equipPriceUnit: 'meso',
           equipmentData: null,
@@ -1620,6 +1632,8 @@
                 itemPrices: (parsed.itemPrices && typeof parsed.itemPrices === 'object') ? parsed.itemPrices : {},
                 maplePoints: Number(parsed.maplePoints) || 0,
               maplePointLogs: Array.isArray(parsed.maplePointLogs) ? parsed.maplePointLogs : [],
+              charImageCache: (parsed.charImageCache && typeof parsed.charImageCache === 'object') ? parsed.charImageCache : {},
+              hexaIconCache: (parsed.hexaIconCache && typeof parsed.hexaIconCache === 'object') ? parsed.hexaIconCache : {},
               equipPriceUnit: parsed.equipPriceUnit || 'meso',
                 equipChars: Array.isArray(parsed.equipChars) ? parsed.equipChars.slice(0, 6) : [],
                 equipProfiles: (parsed.equipProfiles && typeof parsed.equipProfiles === 'object') ? parsed.equipProfiles : {},
@@ -1629,10 +1643,14 @@
                 schedActiveChar: parsed.schedActiveChar || '',
                 schedAppliedOnly: parsed.schedAppliedOnly !== undefined ? !!parsed.schedAppliedOnly : true,
                 itemIconCache: (parsed.itemIconCache && typeof parsed.itemIconCache === 'object') ? parsed.itemIconCache : {},
+                charImageCache: (parsed.charImageCache && typeof parsed.charImageCache === 'object') ? parsed.charImageCache : {},
+                hexaIconCache: (parsed.hexaIconCache && typeof parsed.hexaIconCache === 'object') ? parsed.hexaIconCache : {},
                 schedLoggedBosses: (parsed.schedLoggedBosses && typeof parsed.schedLoggedBosses === 'object') ? parsed.schedLoggedBosses : {},
                 cloudSync: { url: '', autoSync: true, lastSyncedAt: '', updatedAt: 0, ...(parsed.cloudSync || {}) },
                 hexaData: parsed.hexaData || null,
-                enhancementHistory: parsed.enhancementHistory || null
+                enhancementHistory: parsed.enhancementHistory || null,
+                enhItemLevels: (parsed.enhItemLevels && typeof parsed.enhItemLevels === 'object') ? parsed.enhItemLevels : {},
+                enhItemManualMeso: (parsed.enhItemManualMeso && typeof parsed.enhItemManualMeso === 'object') ? parsed.enhItemManualMeso : {}
               };
             }
           }
@@ -1705,7 +1723,7 @@
 
       function formatMeso(m) {
         const val = Number(m) || 0;
-        return (Math.round(val * 10) / 10).toLocaleString('ko-KR') + '억';
+        return formatKoreanUnit(Math.round(val * EOK));
       }
 
       function formatKoreanUnit(n, suffix = '') {
@@ -2260,6 +2278,29 @@
         if (totalFragEl && document.activeElement !== totalFragEl && !farmTotalFragTouched) totalFragEl.value = baseFrag;
         const hMesoEl = document.getElementById('input-header-meso');
         if (hMesoEl && document.activeElement !== hMesoEl) hMesoEl.value = rawBaseMeso;
+        const scouterBtn = document.getElementById('btn-header-scouter');
+        if (scouterBtn) {
+          const targetName = state.defaultCharName
+            || (activeTab === 'equipment' ? state.equipActiveChar : '')
+            || (activeTab === 'farming' ? state.schedActiveChar : '')
+            || state.equipActiveChar
+            || state.schedActiveChar
+            || '';
+          scouterBtn.href = getScouterUrl(targetName);
+          scouterBtn.title = targetName ? `${targetName} 환산주스탯 조회` : '환산주스탯 열기';
+          const hAvatarWrap = document.getElementById('header-char-avatar-wrap');
+          const hAvatar = document.getElementById('header-char-avatar');
+          const imgUrl = getCharImageUrl(targetName);
+          if (hAvatar && hAvatarWrap) {
+            if (imgUrl) {
+              hAvatar.src = imgUrl;
+              hAvatar.alt = targetName;
+              hAvatarWrap.classList.remove('hidden');
+            } else {
+              hAvatarWrap.classList.add('hidden');
+            }
+          }
+        }
         updateKoreanUnitHints();
       }
 
@@ -2367,17 +2408,65 @@
           const idRes = await nexonFetch(`/maplestory/v1/id?character_name=${encodeURIComponent(charName)}`);
           if (!idRes || !idRes.ocid) throw new Error('캐릭터를 찾을 수 없습니다.');
           const ocid = encodeURIComponent(idRes.ocid);
-          const [hexaRes, statRes] = await Promise.all([
+          const [basicRes, hexaRes, statRes, sk6Res, sk5Res, sk4Res] = await Promise.all([
+            nexonFetch(`/maplestory/v1/character/basic?ocid=${ocid}`).catch(() => null),
             nexonFetch(`/maplestory/v1/character/hexamatrix?ocid=${ocid}`).catch(() => ({ character_hexa_core_equipment: [] })),
-            nexonFetch(`/maplestory/v1/character/hexamatrix-stat?ocid=${ocid}`).catch(() => ({}))
+            nexonFetch(`/maplestory/v1/character/hexamatrix-stat?ocid=${ocid}`).catch(() => ({})),
+            nexonFetch(`/maplestory/v1/character/skill?ocid=${ocid}&character_skill_grade=6`).catch(() => ({ character_skill: [] })),
+            nexonFetch(`/maplestory/v1/character/skill?ocid=${ocid}&character_skill_grade=5`).catch(() => ({ character_skill: [] })),
+            nexonFetch(`/maplestory/v1/character/skill?ocid=${ocid}&character_skill_grade=4`).catch(() => ({ character_skill: [] }))
           ]);
 
+          const resolvedCharName = (basicRes && basicRes.character_name) || charName;
+          if (basicRes && basicRes.character_image) {
+            if (!state.charImageCache || typeof state.charImageCache !== 'object') state.charImageCache = {};
+            state.charImageCache[resolvedCharName] = basicRes.character_image;
+            if (charName !== resolvedCharName) state.charImageCache[charName] = basicRes.character_image;
+          }
+
+          const skillIconMap = {};
+          const normSkill = s => String(s || '').replace(/\s+/g, '').replace(/VI$/i, '');
+          [sk6Res, sk5Res, sk4Res].forEach(res => {
+            const arr = res && res.character_skill;
+            if (Array.isArray(arr)) {
+              arr.forEach(sk => {
+                if (sk && sk.skill_name && sk.skill_icon) {
+                  skillIconMap[sk.skill_name] = sk.skill_icon;
+                  skillIconMap[normSkill(sk.skill_name)] = sk.skill_icon;
+                }
+              });
+            }
+          });
+
+          if (!state.hexaIconCache || typeof state.hexaIconCache !== 'object') state.hexaIconCache = {};
           const cores = Array.isArray(hexaRes && hexaRes.character_hexa_core_equipment)
-            ? hexaRes.character_hexa_core_equipment.map(c => ({
-                hexa_core_name: c.hexa_core_name || '알 수 없는 코어',
-                hexa_core_type: c.hexa_core_type || '스킬 코어',
-                hexa_core_level: Number(c.hexa_core_level) || 0
-              }))
+            ? hexaRes.character_hexa_core_equipment.map(c => {
+                const cname = c.hexa_core_name || '알 수 없는 코어';
+                const linked = Array.isArray(c.linked_skill) ? c.linked_skill : [];
+                let icon = '';
+                for (const lk of linked) {
+                  const idName = lk && lk.hexa_skill_id;
+                  if (idName && (skillIconMap[idName] || skillIconMap[normSkill(idName)])) {
+                    icon = skillIconMap[idName] || skillIconMap[normSkill(idName)];
+                    break;
+                  }
+                }
+                if (!icon) {
+                  icon = skillIconMap[cname] || skillIconMap[normSkill(cname)] || '';
+                }
+                if (!icon) {
+                  const nCore = normSkill(cname);
+                  const foundKey = Object.keys(skillIconMap).find(k => k.length >= 2 && (nCore.includes(normSkill(k)) || normSkill(k).includes(nCore)));
+                  if (foundKey) icon = skillIconMap[foundKey];
+                }
+                if (icon) state.hexaIconCache[cname] = icon;
+                return {
+                  hexa_core_name: cname,
+                  hexa_core_type: c.hexa_core_type || '스킬 코어',
+                  hexa_core_level: Number(c.hexa_core_level) || 0,
+                  icon: icon || state.hexaIconCache[cname] || ''
+                };
+              })
             : [];
 
           const stats = [];
@@ -2501,7 +2590,10 @@
             ? 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800'
             : 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700';
         }
-        if (metaEl) metaEl.textContent = `${hd.charName} · 주력 코어 ${mainCores.length}종${janusCores.length ? ' (솔 야누스 별도)' : ''}`;
+        if (metaEl) {
+          const av = getCharAvatarHTML(hd.charName, 'w-12 h-12 rounded-xl inline-flex align-middle mr-2');
+          metaEl.innerHTML = `${av}<span>${escapeHTML(hd.charName)} · 주력 코어 ${mainCores.length}종${janusCores.length ? ' (솔 야누스 별도)' : ''}</span>`;
+        }
 
         // Render Sol Janus separately (excluded from main progress & remaining KPIs)
         if (janusWrap) {
@@ -2522,9 +2614,12 @@
                   return `
                     <div class="rounded-xl border border-teal-200 bg-white p-3 space-y-2">
                       <div class="flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                          <span class="text-xs font-bold text-slate-900 truncate">${escapeHTML(c.hexa_core_name)}</span>
-                          <span class="ml-1.5 text-[10px] font-semibold text-teal-700">누적 ${calc.spent.toLocaleString()}개</span>
+                        <div class="flex items-center gap-2 min-w-0">
+                          ${getHexaIconHTML(c, 'w-8 h-8')}
+                          <div class="min-w-0">
+                            <span class="text-xs font-bold text-slate-900 truncate block">${escapeHTML(c.hexa_core_name)}</span>
+                            <span class="text-[10px] font-semibold text-teal-700">누적 ${calc.spent.toLocaleString()}개</span>
+                          </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                           <button type="button" data-hexa-step="${idx}" data-delta="-1" class="w-5 h-5 rounded bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">-</button>
@@ -2595,9 +2690,12 @@
             return `
               <div class="rounded-xl border ${isMax ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200/80 bg-slate-50/40'} p-3 space-y-2">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded ${st.badge}">${escapeHTML(c.hexa_core_type || st.label)}</span>
-                    <p class="text-xs font-bold text-slate-900 mt-1 truncate">${escapeHTML(c.hexa_core_name)}</p>
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${getHexaIconHTML(c, 'w-9 h-9')}
+                    <div class="min-w-0">
+                      <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded ${st.badge}">${escapeHTML(c.hexa_core_type || st.label)}</span>
+                      <p class="text-xs font-bold text-slate-900 mt-0.5 truncate">${escapeHTML(c.hexa_core_name)}</p>
+                    </div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-hexa-step="${idx}" data-delta="-1" class="w-5 h-5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">-</button>
@@ -2699,6 +2797,110 @@
             </div>
           `;
         }).join('');
+      }
+
+      function getScouterUrl(charName) {
+        const clean = String(charName || '').trim();
+        return clean ? `https://maplescouter.com/info?name=${encodeURIComponent(clean)}` : 'https://maplescouter.com/';
+      }
+
+      function getCharImageUrl(charName) {
+        const clean = String(charName || '').trim();
+        if (!clean) return '';
+        if (state.charImageCache) {
+          if (state.charImageCache[clean]) return state.charImageCache[clean];
+          const lower = clean.toLowerCase();
+          const hitKey = Object.keys(state.charImageCache).find(k => String(k).trim().toLowerCase() === lower);
+          if (hitKey && state.charImageCache[hitKey]) return state.charImageCache[hitKey];
+        }
+        if (state.equipProfiles) {
+          if (state.equipProfiles[clean] && state.equipProfiles[clean].charImage) return state.equipProfiles[clean].charImage;
+          const lower = clean.toLowerCase();
+          const pKey = Object.keys(state.equipProfiles).find(k => String(k).trim().toLowerCase() === lower);
+          if (pKey && state.equipProfiles[pKey] && state.equipProfiles[pKey].charImage) return state.equipProfiles[pKey].charImage;
+        }
+        return '';
+      }
+
+      function getCharAvatarHTML(charName, sizeCls = 'w-10 h-10 rounded-xl') {
+        const url = getCharImageUrl(charName);
+        if (!url) return '';
+        return `<span class="${sizeCls} inline-flex items-center justify-center overflow-hidden bg-white border border-slate-200/80 shrink-0"><img src="${escapeHTML(url)}" alt="${escapeHTML(charName)}" class="w-full h-full object-contain scale-[2.2] origin-center pointer-events-none" /></span>`;
+      }
+
+      const charImageAttemptedSet = new Set();
+      let charImageHydrating = false;
+      async function hydrateMissingCharImages() {
+        if (!state.apiKey || charImageHydrating) return;
+        const candidates = new Set();
+        (state.equipChars || []).forEach(n => { if (n) candidates.add(n); });
+        (state.schedChars || []).forEach(n => { if (n) candidates.add(n); });
+        if (state.defaultCharName) candidates.add(state.defaultCharName);
+        if (state.enhancementHistory) {
+          ['starforce', 'potential', 'cube'].forEach(k => {
+            (state.enhancementHistory[k] || []).forEach(x => {
+              if (x && x.character_name) candidates.add(x.character_name);
+            });
+          });
+        }
+        const missing = Array.from(candidates).filter(name => {
+          const clean = String(name || '').trim();
+          if (!clean) return false;
+          if (clean === '예시 캐릭터' || clean === '단풍기사단') return false;
+          if (getCharImageUrl(clean)) return false;
+          if (charImageAttemptedSet.has(clean)) return false;
+          return true;
+        });
+        if (missing.length === 0) return;
+
+        charImageHydrating = true;
+        let updated = false;
+        try {
+          for (const name of missing) {
+            try {
+              const idRes = await nexonFetch(`/maplestory/v1/id?character_name=${encodeURIComponent(name)}`);
+              if (!idRes || !idRes.ocid) {
+                charImageAttemptedSet.add(name);
+                continue;
+              }
+              const basicRes = await nexonFetch(`/maplestory/v1/character/basic?ocid=${encodeURIComponent(idRes.ocid)}`);
+              charImageAttemptedSet.add(name);
+              if (basicRes && basicRes.character_image) {
+                if (!state.charImageCache || typeof state.charImageCache !== 'object') state.charImageCache = {};
+                const resolved = basicRes.character_name || name;
+                state.charImageCache[resolved] = basicRes.character_image;
+                state.charImageCache[name] = basicRes.character_image;
+                if (state.equipProfiles && state.equipProfiles[resolved]) state.equipProfiles[resolved].charImage = basicRes.character_image;
+                if (state.equipProfiles && state.equipProfiles[name]) state.equipProfiles[name].charImage = basicRes.character_image;
+                updated = true;
+              }
+            } catch (err) {
+              if (!String((err && err.message) || '').includes('429')) {
+                charImageAttemptedSet.add(name);
+              }
+            }
+          }
+          if (updated) {
+            saveState();
+            renderAll();
+            if (activeTab === 'equipment') renderEquipmentTab();
+            if (activeTab === 'farming') renderSchedulerSection();
+            if (activeTab === 'hexa') renderHexaView();
+            if (activeTab === 'enhancements') renderEnhancementsTab();
+            if (window.lucide) lucide.createIcons();
+          }
+        } finally {
+          charImageHydrating = false;
+        }
+      }
+
+      function getHexaIconHTML(core, sizeCls = 'w-9 h-9') {
+        const url = (core && core.icon) || (state.hexaIconCache && core && core.hexa_core_name && state.hexaIconCache[core.hexa_core_name]) || '';
+        if (url) {
+          return `<img src="${escapeHTML(url)}" alt="${escapeHTML(core.hexa_core_name || '')}" class="${sizeCls} rounded-lg object-cover border border-slate-200 bg-slate-900/5 shrink-0" />`;
+        }
+        const letter = String((core && core.hexa_core_name) || 'H').trim().charAt(0) || 'H';
+        return `<div class="${sizeCls} rounded-lg bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center text-xs font-extrabold shrink-0">${escapeHTML(letter)}</div>`;
       }
 
       function renderAll() {
@@ -3811,13 +4013,31 @@
         updateAutoBadges();
       }
 
-      async function nexonFetch(endpointPath) {
+      let nexonQueueChain = Promise.resolve();
+      let lastNexonCallAt = 0;
+      function scheduleNexonSlot() {
+        const next = nexonQueueChain.then(async () => {
+          const now = Date.now();
+          const waitMs = Math.max(0, 240 - (now - lastNexonCallAt));
+          if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+          lastNexonCallAt = Date.now();
+        });
+        nexonQueueChain = next.catch(() => {});
+        return next;
+      }
+
+      async function nexonFetch(endpointPath, retryCount = 0) {
         const apiKey = (state.apiKey || document.getElementById('input-api-key').value || '').trim();
         if (!apiKey) throw new Error('먼저 NEXON Open API Key를 입력하고 저장해 주세요.');
+        await scheduleNexonSlot();
         const res = await fetch(`https://open.api.nexon.com${endpointPath}`, {
           method: 'GET',
           headers: { 'x-nxopen-api-key': apiKey }
         });
+        if (res.status === 429 && retryCount < 3) {
+          await new Promise(r => setTimeout(r, 1100 * (retryCount + 1)));
+          return nexonFetch(endpointPath, retryCount + 1);
+        }
         if (!res.ok) {
           let errDetail = '';
           try {
@@ -4206,6 +4426,7 @@
       function formatCompactPriceBadge(priceMeso) {
         const v = Number(priceMeso) || 0;
         if (v <= 0) return '';
+        if (v >= 10000) return `${Math.round((v / 10000) * 10) / 10}조`;
         if (v >= 100) return `${Math.round(v)}억`;
         if (v >= 1) return `${Math.round(v * 10) / 10}억`;
         return `${Math.round(v * 10000)}만`;
@@ -4358,6 +4579,7 @@
               isAct ? 'bg-orange-500 text-white border-orange-500 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }">
               <button type="button" data-select-equip-char="${escapeHTML(name)}" class="px-2.5 py-1.5 flex items-center gap-1.5">
+                ${getCharAvatarHTML(name, 'w-10 h-10 rounded-xl')}
                 <span>${escapeHTML(name)}</span>
                 <span class="text-[10px] opacity-80 hidden sm:inline">${escapeHTML(clsLabel)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-orange-600 text-white' : 'bg-amber-100 text-amber-800'} tabular-nums">${formatMeso(charMeso)}</span>
@@ -4371,11 +4593,17 @@
           if (state.equipChars.length > 0) {
             allSumEl.classList.remove('hidden');
             const actProf = state.equipProfiles[state.equipActiveChar];
+            const actCharName = actProf ? actProf.charName : state.equipActiveChar;
             allSumEl.innerHTML = `
-              <div class="flex items-center gap-2 text-slate-700">
-                <span class="font-bold text-slate-900">${escapeHTML(actProf ? actProf.charName : state.equipActiveChar)}</span>
+              <div class="flex items-center gap-2 text-slate-700 flex-wrap">
+                ${getCharAvatarHTML(actCharName, 'w-12 h-12 rounded-xl')}
+                <span class="font-bold text-slate-900">${escapeHTML(actCharName)}</span>
                 <span class="text-slate-400">·</span>
                 <span>고유 장비 <strong class="text-orange-700">${actProf ? getUniqueItemsWithPresets(actProf).length : 0}개</strong></span>
+                <a href="${getScouterUrl(actCharName)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition">
+                  <span>환산주스탯</span>
+                  <span>↗</span>
+                </a>
               </div>
               <div class="flex items-center gap-2 text-slate-600">
                 <span>전체 ${state.equipChars.length}캐릭 장비 합계</span>
@@ -4389,6 +4617,7 @@
       }
 
       function renderEquipmentTab() {
+        hydrateMissingCharImages();
         ensureEquipProfiles();
         renderEquipCharChipsAndSummary();
         const ed = state.equipmentData;
@@ -4440,6 +4669,18 @@
         const totalUniqueMeso = allUnique.reduce((s, it) => s + (Number(state.itemPrices[it.key]) || 0), 0);
         const viewMeso = visibleItems.reduce((s, it) => s + (Number(state.itemPrices[it.key]) || 0), 0);
 
+        const eqAvatarWrap = document.getElementById('equip-char-avatar-wrap');
+        const eqAvatarEl = document.getElementById('equip-char-avatar');
+        const eqImgUrl = ed.charImage || getCharImageUrl(ed.charName);
+        if (eqAvatarEl && eqAvatarWrap) {
+          if (eqImgUrl) {
+            eqAvatarEl.src = eqImgUrl;
+            eqAvatarEl.alt = ed.charName;
+            eqAvatarWrap.classList.remove('hidden');
+          } else {
+            eqAvatarWrap.classList.add('hidden');
+          }
+        }
         document.getElementById('equip-char-title').textContent =
           `${ed.charName}${ed.level ? ` (Lv.${ed.level}` : ''}${ed.charClass ? ` ${ed.charClass})` : ed.level ? ')' : ''}${ed.isDemo ? ' · 데모' : ''}`;
         document.getElementById('equip-char-sub').textContent =
@@ -4792,11 +5033,17 @@
             if (it && it.name && it.icon) state.itemIconCache[it.name] = it.icon;
           });
           const resolvedName = basic.character_name || charName;
+          if (basic.character_image) {
+            if (!state.charImageCache || typeof state.charImageCache !== 'object') state.charImageCache = {};
+            state.charImageCache[resolvedName] = basic.character_image;
+            if (charName !== resolvedName) state.charImageCache[charName] = basic.character_image;
+          }
           const profileObj = {
             charName: resolvedName,
             world: basic.world_name || '',
             charClass: basic.character_class || '',
             level: basic.character_level || 0,
+            charImage: basic.character_image || '',
             activePresetNo: equip.preset_no || 1,
             isDemo: false,
             presets: {
@@ -5404,6 +5651,7 @@
       }
 
       function renderSchedulerSection() {
+        hydrateMissingCharImages();
         if (!Array.isArray(state.schedChars)) state.schedChars = [];
         if (!state.schedProfiles || typeof state.schedProfiles !== 'object') state.schedProfiles = {};
 
@@ -5437,8 +5685,9 @@
                 isAct ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }">
                 <button type="button" data-select-sched-char="${escapeHTML(name)}" class="px-2.5 py-1.5 flex items-center gap-1.5">
+                  ${getCharAvatarHTML(name, 'w-10 h-10 rounded-xl')}
                   <span>${escapeHTML(name)}</span>
-                  ${clearedList.length > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-indigo-500 text-white' : 'bg-emerald-100 text-emerald-700'}">${clearedList.length}건 · ${charMeso}억</span>` : ''}
+                  ${clearedList.length > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-indigo-500 text-white' : 'bg-emerald-100 text-emerald-700'}">${clearedList.length}건 · ${formatMeso(charMeso)}</span>` : ''}
                 </button>
                 <button type="button" data-remove-sched-char="${escapeHTML(name)}" aria-label="캐릭터 삭제" class="px-1.5 py-1.5 ${isAct ? 'hover:bg-indigo-700 text-indigo-200' : 'hover:bg-slate-200 text-slate-400'}">×</button>
               </div>
@@ -5461,10 +5710,15 @@
         if (allSumEl) {
           allSumEl.classList.remove('hidden');
           allSumEl.innerHTML = `
-            <div class="flex items-center gap-2 text-slate-700">
+            <div class="flex items-center gap-2 text-slate-700 flex-wrap">
+              ${getCharAvatarHTML(profile.charName, 'w-12 h-12 rounded-xl')}
               <span class="font-bold text-slate-900">${escapeHTML(profile.charName)}</span>
               <span class="text-slate-400">·</span>
               <span>적용 보스 <strong class="text-emerald-700">${profile.bosses.filter(b => b.cleared).length}건</strong></span>
+              <a href="${getScouterUrl(profile.charName)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition">
+                <span>환산주스탯</span>
+                <span>↗</span>
+              </a>
             </div>
             <div class="flex items-center gap-2 text-slate-600">
               <span>전체 ${state.schedChars.length}캐릭 주간 합계</span>
@@ -5625,7 +5879,15 @@
         try {
           const idRes = await nexonFetch(`/maplestory/v1/id?character_name=${encodeURIComponent(charName)}`);
           if (!idRes.ocid) throw new Error('캐릭터를 찾을 수 없습니다.');
-          const schedRes = await nexonFetch(`/maplestory/v1/scheduler/character-state?ocid=${encodeURIComponent(idRes.ocid)}`);
+          const [schedRes, basicRes] = await Promise.all([
+            nexonFetch(`/maplestory/v1/scheduler/character-state?ocid=${encodeURIComponent(idRes.ocid)}`),
+            nexonFetch(`/maplestory/v1/character/basic?ocid=${encodeURIComponent(idRes.ocid)}`).catch(() => null)
+          ]);
+          if (basicRes && basicRes.character_image) {
+            if (!state.charImageCache || typeof state.charImageCache !== 'object') state.charImageCache = {};
+            state.charImageCache[basicRes.character_name || charName] = basicRes.character_image;
+            state.charImageCache[charName] = basicRes.character_image;
+          }
           dbgJson.textContent = JSON.stringify(schedRes, null, 2);
           dbgWrap.classList.remove('hidden');
 
@@ -5988,23 +6250,23 @@
 
       function inferItemCategory(itemName, slotHint) {
         const s = `${slotHint || ''} ${itemName || ''}`.toLowerCase();
-        if (s.includes('헬름') || s.includes('모자') || s.includes('햇') || s.includes('캡') || s.includes('크라운') || s.includes('후드')) return 'hat';
-        if (s.includes('아머') || s.includes('상의') || s.includes('슈트') || s.includes('로브') || s.includes('한벌옷') || s.includes('코트')) return 'top';
-        if (s.includes('팬츠') || s.includes('하의') || s.includes('트라우저')) return 'bottom';
+        if (s.includes('헬름') || s.includes('모자') || s.includes('햇') || s.includes('캡') || s.includes('크라운') || s.includes('후드') || s.includes('하이네스') || s.includes('베레')) return 'hat';
+        if (s.includes('아머') || s.includes('상의') || s.includes('슈트') || s.includes('로브') || s.includes('한벌옷') || s.includes('코트') || s.includes('이글아이')) return 'top';
+        if (s.includes('팬츠') || s.includes('하의') || s.includes('트라우저') || s.includes('트릭스터')) return 'bottom';
         if (s.includes('글러브') || s.includes('장갑')) return 'gloves';
         if (s.includes('슈즈') || s.includes('부츠') || s.includes('신발')) return 'shoes';
         if (s.includes('케이프') || s.includes('망토') || s.includes('윙')) return 'cape';
         if (s.includes('숄더') || s.includes('견장') || s.includes('어깨')) return 'shoulder';
         if (s.includes('엠블렘') || s.includes('미트라')) return 'emblem';
-        if (s.includes('보조무기') || s.includes('노빌리티') || s.includes('방패') || s.includes('실드')) return 'subweapon';
-        if (s.includes('반지') || s.includes('링') || s.includes('거대한 공포') || s.includes('가디언 엔젤')) return 'ring';
-        if (s.includes('펜던트') || s.includes('고통의 근원') || s.includes('도미네이터') || s.includes('매커네이터') || s.includes('데이브레이크')) return 'pendant';
+        if (s.includes('보조무기') || s.includes('노빌리티') || s.includes('방패') || s.includes('실드') || s.includes('로자리오') || s.includes('오브') || s.includes('마도서') || s.includes('블레이드') || s.includes('메다르') || s.includes('화살통') || s.includes('탄환')) return 'subweapon';
+        if (s.includes('반지') || s.includes('링') || s.includes('거대한 공포') || s.includes('가디언 엔젤') || s.includes('이피아')) return 'ring';
+        if (s.includes('펜던트') || s.includes('팬던트') || s.includes('고통의 근원') || s.includes('도미네이터') || s.includes('매커네이터') || s.includes('데이브레이크') || s.includes('혼테일')) return 'pendant';
         if (s.includes('얼굴장식') || s.includes('마크') || s.includes('트와일라이트') || s.includes('응축')) return 'face';
-        if (s.includes('눈장식') || s.includes('안대') || s.includes('마력이 깃든') || s.includes('파풀라투스')) return 'eye';
-        if (s.includes('귀고리') || s.includes('이어링') || s.includes('커맨더') || s.includes('에스텔라')) return 'earring';
-        if (s.includes('벨트') || s.includes('몽환')) return 'belt';
+        if (s.includes('눈장식') || s.includes('안대') || s.includes('마력이 깃든') || s.includes('파풀라투스') || s.includes('아쿠아틱')) return 'eye';
+        if (s.includes('귀고리') || s.includes('이어링') || s.includes('커맨더') || s.includes('에스텔라') || s.includes('데아 시두스')) return 'earring';
+        if (s.includes('벨트') || s.includes('몽환') || s.includes('골든 클로버')) return 'belt';
         if (s.includes('심장') || s.includes('하트')) return 'heart';
-        if (s.includes('무기') || s.includes('제네시스') || s.includes('아케인셰이드') || s.includes('앱솔랩스') || s.includes('튜너') || s.includes('소드') || s.includes('스태프') || s.includes('보우') || s.includes('건')) return 'weapon';
+        if (s.includes('무기') || s.includes('제네시스') || s.includes('아케인셰이드') || s.includes('앱솔랩스') || s.includes('파프니르') || s.includes('튜너') || s.includes('소드') || s.includes('스태프') || s.includes('완드') || s.includes('보우') || s.includes('석궁') || s.includes('아대') || s.includes('단검') || s.includes('폴암') || s.includes('스피어') || s.includes('너클') || s.includes('건') || s.includes('체인') || s.includes('부채') || s.includes('차크람') || s.includes('로드')) return 'weapon';
         return 'gear';
       }
 
@@ -6032,55 +6294,210 @@
         return svgs[category] || svgs.gear;
       }
 
+      const enhIconAttemptedChars = new Set();
+      let enhIconHydrating = false;
       async function hydrateEnhancementItemIcons(entries) {
-        if (!state.apiKey || !Array.isArray(entries) || entries.length === 0) return;
+        if (!state.apiKey || enhIconHydrating || !Array.isArray(entries) || entries.length === 0) return;
         if (!state.itemIconCache || typeof state.itemIconCache !== 'object') state.itemIconCache = {};
         const charsToFetch = new Set();
         entries.forEach(item => {
           const name = item && item.target_item;
           const ch = item && item.character_name;
-          if (name && ch && !state.itemIconCache[name]) charsToFetch.add(ch);
+          if (name && ch && !enhIconAttemptedChars.has(ch) && !resolveEnhancementItemVisual(name).iconUrl) {
+            charsToFetch.add(ch);
+          }
         });
         if (charsToFetch.size === 0) return;
 
+        enhIconHydrating = true;
         let updated = false;
-        for (const charName of charsToFetch) {
-          try {
-            const idRes = await nexonFetch(`/maplestory/v1/id?character_name=${encodeURIComponent(charName)}`);
-            if (!idRes || !idRes.ocid) continue;
-            const equip = await nexonFetch(`/maplestory/v1/character/item-equipment?ocid=${encodeURIComponent(idRes.ocid)}`);
-            const allRaw = [
-              ...(equip.item_equipment || []),
-              ...(equip.item_equipment_preset_1 || []),
-              ...(equip.item_equipment_preset_2 || []),
-              ...(equip.item_equipment_preset_3 || [])
-            ];
-            allRaw.forEach(raw => {
-              if (raw && raw.item_name && raw.item_icon) {
-                state.itemIconCache[raw.item_name] = raw.item_icon;
+        try {
+          for (const charName of charsToFetch) {
+            enhIconAttemptedChars.add(charName);
+            try {
+              const idRes = await nexonFetch(`/maplestory/v1/id?character_name=${encodeURIComponent(charName)}`);
+              if (!idRes || !idRes.ocid) continue;
+              const [equip, basic] = await Promise.all([
+                nexonFetch(`/maplestory/v1/character/item-equipment?ocid=${encodeURIComponent(idRes.ocid)}`),
+                nexonFetch(`/maplestory/v1/character/basic?ocid=${encodeURIComponent(idRes.ocid)}`).catch(() => null)
+              ]);
+              if (basic && basic.character_image) {
+                if (!state.charImageCache || typeof state.charImageCache !== 'object') state.charImageCache = {};
+                state.charImageCache[basic.character_name || charName] = basic.character_image;
+                state.charImageCache[charName] = basic.character_image;
                 updated = true;
               }
-            });
-          } catch (_) {}
-        }
-        if (updated) {
-          saveState();
-          if (activeTab === 'enhancements') {
-            renderEnhancementsTab();
-            if (window.lucide) lucide.createIcons();
+              const allRaw = [
+                ...(equip.item_equipment || []),
+                ...(equip.item_equipment_preset_1 || []),
+                ...(equip.item_equipment_preset_2 || []),
+                ...(equip.item_equipment_preset_3 || []),
+                ...(equip.dragon_equipment || []),
+                ...(equip.mechanic_equipment || [])
+              ];
+              allRaw.forEach(raw => {
+                if (raw && raw.item_name && raw.item_icon) {
+                  state.itemIconCache[raw.item_name] = raw.item_icon;
+                  updated = true;
+                }
+              });
+            } catch (_) {}
           }
+          if (updated) {
+            saveState();
+            if (activeTab === 'enhancements') {
+              renderEnhancementsTab();
+              if (window.lucide) lucide.createIcons();
+            }
+          }
+        } finally {
+          enhIconHydrating = false;
         }
+      }
+
+      function inferItemReqLevel(itemName) {
+        const s = String(itemName || '').trim();
+        if (!s) return 160;
+        if (s.includes('에테르넬')) return 250;
+        if (s.includes('제네시스') || s.includes('아케인셰이드') || s.includes('미트라') || s.includes('거대한 공포') || s.includes('고통의 근원') || s.includes('창세의 뱃지') || s.includes('마력이 깃든') || s.includes('커맨더 포스') || s.includes('몽환의 벨트') || s.includes('마도서')) return 200;
+        if (s.includes('앱솔랩스') || s.includes('루즈 컨트롤') || s.includes('에스텔라') || s.includes('가디언 엔젤') || s.includes('컴플리트 언더컨트롤')) return 160;
+        if (s.includes('파프니르') || s.includes('하이네스') || s.includes('이글아이') || s.includes('트릭스터') || s.includes('타일런트') || s.includes('도미네이터')) return 150;
+        if (s.includes('데이브레이크') || s.includes('트와일라이트') || s.includes('마이스터') || s.includes('여제') || s.includes('매커네이터')) return 140;
+        if (s.includes('블랙 하트') || s.includes('골든 클로버') || s.includes('핑크빈')) return 120;
+        if (s.includes('페어리 하트') || s.includes('실버블라썸')) return 100;
+        return 160;
+      }
+
+      function getEnhItemReqLevel(itemName) {
+        const clean = String(itemName || '').trim();
+        if (state.enhItemLevels && state.enhItemLevels[clean]) {
+          return Number(state.enhItemLevels[clean]) || 160;
+        }
+        return inferItemReqLevel(clean);
+      }
+
+      function calcStarforceTapMeso(item, reqLev) {
+        if (!item) return 0;
+        const S = Number(item.before_starforce_count);
+        if (!Number.isFinite(S) || S < 0) return 0;
+        const L = Number(reqLev) || 160;
+        let base = 0;
+        if (S < 10) {
+          base = 1000 + (Math.pow(L, 3) * (S + 1)) / 25;
+        } else if (S === 10) {
+          base = 1000 + (Math.pow(L, 3) * Math.pow(S + 1, 2.7)) / 400;
+        } else if (S === 11) {
+          base = 1000 + (Math.pow(L, 3) * Math.pow(S + 1, 2.7)) / 220;
+        } else if (S === 12) {
+          base = 1000 + (Math.pow(L, 3) * Math.pow(S + 1, 2.7)) / 150;
+        } else if (S === 13) {
+          base = 1000 + (Math.pow(L, 3) * Math.pow(S + 1, 2.7)) / 110;
+        } else if (S === 14) {
+          base = 1000 + (Math.pow(L, 3) * Math.pow(S + 1, 2.7)) / 75;
+        } else {
+          base = 1000 + (Math.pow(L, 3) * Math.pow(S + 1, 2.7)) / 200;
+        }
+        base = Math.round(base / 100) * 100;
+        const evList = Array.isArray(item.starforce_event_list) ? item.starforce_event_list : [];
+        const hasDiscount30 = evList.some(ev => String((ev && (ev.starforce_event_name || ev)) || '').includes('30%'));
+        let cost = hasDiscount30 ? Math.round((base * 0.7) / 100) * 100 : base;
+        if (item.destroy_defence && item.destroy_defence !== '미적용' && S >= 15 && S <= 17) {
+          cost += base * 2;
+        }
+        return Math.max(0, Math.round(cost));
+      }
+
+      function calcPotentialResetMeso(item, reqLev) {
+        if (!item) return 0;
+        const L = Number(reqLev) || 160;
+        const pType = String(item.potential_type || '');
+        const isAdd = pType.includes('에디셔널');
+        const gradeStr = String(item.before_potential_option_grade || item.potential_option_grade || '레전드리');
+        let gIdx = 3; // 레전드리
+        if (gradeStr.includes('레어')) gIdx = 0;
+        else if (gradeStr.includes('에픽')) gIdx = 1;
+        else if (gradeStr.includes('유니크')) gIdx = 2;
+
+        let tier = 0; // 1~159
+        if (L >= 250) tier = 3;
+        else if (L >= 200) tier = 2;
+        else if (L >= 160) tier = 1;
+
+        const normalTable = [
+          [4000000, 16000000, 34000000, 40000000],
+          [4250000, 17000000, 36125000, 42500000],
+          [4500000, 18000000, 38250000, 45000000],
+          [5000000, 20000000, 42500000, 50000000]
+        ];
+        const addTable = [
+          [16000000, 44800000, 54400000, 64000000],
+          [17000000, 47600000, 57800000, 68000000],
+          [18000000, 50400000, 61200000, 72000000],
+          [20000000, 56000000, 68000000, 80000000]
+        ];
+        return isAdd ? addTable[tier][gIdx] : normalTable[tier][gIdx];
+      }
+
+      function getEnhEntryMeso(entry, reqLev) {
+        if (!entry || !entry.item) return 0;
+        if (entry.kind === 'starforce') return calcStarforceTapMeso(entry.item, reqLev);
+        if (entry.kind === 'potential') return calcPotentialResetMeso(entry.item, reqLev);
+        return 0;
+      }
+
+      function getEnhItemMesoSummary(itemName, entries) {
+        const clean = String(itemName || '').trim();
+        const reqLev = getEnhItemReqLevel(clean);
+        let sfMeso = 0;
+        let potMeso = 0;
+        (entries || []).forEach(e => {
+          if (e.kind === 'starforce') sfMeso += calcStarforceTapMeso(e.item, reqLev);
+          else if (e.kind === 'potential') potMeso += calcPotentialResetMeso(e.item, reqLev);
+        });
+        const autoTotal = sfMeso + potMeso;
+        const manualVal = state.enhItemManualMeso && state.enhItemManualMeso[clean] !== undefined && state.enhItemManualMeso[clean] !== ''
+          ? Number(state.enhItemManualMeso[clean])
+          : null;
+        const hasManual = manualVal !== null && Number.isFinite(manualVal) && manualVal >= 0;
+        return {
+          reqLev,
+          sfMeso,
+          potMeso,
+          autoTotal,
+          totalMeso: hasManual ? manualVal : autoTotal,
+          hasManual
+        };
       }
 
       function resolveEnhancementItemVisual(itemName) {
         const cleanName = String(itemName || '').trim();
+        const stripParen = s => String(s || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+        const normClean = stripParen(cleanName).replace(/\s+/g, '');
         let matched = null;
-        if (state.equipmentData && state.equipmentData.presets) {
-          const allPresetItems = ['1', '2', '3'].flatMap(k => state.equipmentData.presets[k] || []);
-          matched = allPresetItems.find(it => it && it.name === cleanName)
-            || allPresetItems.find(it => it && cleanName && (it.name.includes(cleanName) || cleanName.includes(it.name.replace(/\s*\(.*?\)\s*/g, '').trim())));
+
+        const allProfiles = [];
+        if (state.equipProfiles && typeof state.equipProfiles === 'object') {
+          Object.values(state.equipProfiles).forEach(p => { if (p && p.presets) allProfiles.push(p); });
         }
-        const cachedIcon = (state.itemIconCache && state.itemIconCache[cleanName]) || '';
+        if (state.equipmentData && state.equipmentData.presets) {
+          allProfiles.push(state.equipmentData);
+        }
+        for (const prof of allProfiles) {
+          const allPresetItems = ['1', '2', '3'].flatMap(k => prof.presets[k] || []);
+          matched = allPresetItems.find(it => it && it.name === cleanName)
+            || allPresetItems.find(it => it && cleanName && (
+              it.name.includes(cleanName) ||
+              cleanName.includes(stripParen(it.name)) ||
+              stripParen(it.name).replace(/\s+/g, '') === normClean
+            ));
+          if (matched && matched.icon) break;
+        }
+
+        let cachedIcon = (state.itemIconCache && state.itemIconCache[cleanName]) || '';
+        if (!cachedIcon && state.itemIconCache && normClean) {
+          const cacheKey = Object.keys(state.itemIconCache).find(k => stripParen(k).replace(/\s+/g, '') === normClean);
+          if (cacheKey) cachedIcon = state.itemIconCache[cacheKey] || '';
+        }
         const iconUrl = (matched && matched.icon) ? matched.icon : cachedIcon;
         const category = inferItemCategory(cleanName, matched ? matched.slot : '');
         return {
@@ -6112,10 +6529,15 @@
         `;
       }
 
-      function renderEnhancementLogCardHTML(entry) {
+      function renderEnhancementLogCardHTML(entry, reqLevOverride) {
         const { kind, item } = entry;
         const timeStr = formatEnhTime(item.date_create);
         const charName = item.character_name || '';
+        const reqLev = reqLevOverride || getEnhItemReqLevel(item.target_item);
+        const tapMesoRaw = getEnhEntryMeso(entry, reqLev);
+        const tapMesoBadge = tapMesoRaw > 0
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-700 tabular-nums">약 ${formatKoreanUnit(tapMesoRaw)} 메소</span>`
+          : '';
 
         if (kind === 'starforce') {
           const res = String(item.item_upgrade_result || '결과');
@@ -6136,7 +6558,8 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-1.5 py-0.5 text-[10px] font-bold rounded ${badgeCls}">${escapeHTML(res)}</span>
-                    <span class="text-xs text-slate-500">${charName ? `${escapeHTML(charName)} · ` : ''}${escapeHTML(timeStr)}</span>
+                    ${tapMesoBadge}
+                    <span class="text-xs text-slate-500 inline-flex items-center gap-1.5">${charName ? `${getCharAvatarHTML(charName, 'w-7 h-7 rounded-lg')}<span class="font-semibold text-slate-700">${escapeHTML(charName)}</span> · ` : ''}${escapeHTML(timeStr)}</span>
                   </div>
                   ${extras.length ? `<p class="text-[11px] text-slate-500 mt-1">${escapeHTML(extras.join(' / '))}</p>` : ''}
                 </div>
@@ -6165,8 +6588,9 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2 py-0.5 text-[11px] font-bold rounded-lg ${isCube ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${escapeHTML(typeLabel)}</span>
                 ${upgraded ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-700">등급 상승!</span>' : ''}
+                ${tapMesoBadge}
               </div>
-              <span class="text-[11px] text-slate-400">${charName ? `${escapeHTML(charName)} · ` : ''}${escapeHTML(timeStr)}</span>
+              <span class="text-[11px] text-slate-400 inline-flex items-center gap-1.5">${charName ? `${getCharAvatarHTML(charName, 'w-7 h-7 rounded-lg')}<span class="font-semibold text-slate-600">${escapeHTML(charName)}</span> · ` : ''}${escapeHTML(timeStr)}</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
@@ -6190,7 +6614,11 @@
       }
 
       function renderEnhancementsTab() {
+        hydrateMissingCharImages();
         const eh = state.enhancementHistory;
+        if (eh) {
+          hydrateEnhancementItemIcons([...(eh.starforce || []), ...(eh.potential || []), ...(eh.cube || [])]);
+        }
         const dateInp = document.getElementById('input-enh-date');
         if (dateInp && !dateInp.value) dateInp.value = (eh && eh.date) || getTodayKST();
 
@@ -6211,14 +6639,20 @@
         const potUp = pot.filter(x => String(x.item_upgrade_result || '').includes('성공') || (x.before_potential_option_grade && x.after_potential_option_grade && x.before_potential_option_grade !== x.after_potential_option_grade)).length;
         const cubeUp = cube.filter(x => String(x.item_upgrade_result || '').includes('성공')).length;
 
+        const totalSfMesoRaw = sf.reduce((s, x) => s + calcStarforceTapMeso(x, getEnhItemReqLevel(x.target_item)), 0);
+        const totalPotMesoRaw = pot.reduce((s, x) => s + calcPotentialResetMeso(x, getEnhItemReqLevel(x.target_item)), 0);
+        const totalAllMesoEok = (totalSfMesoRaw + totalPotMesoRaw) / EOK;
+
         document.getElementById('enh-kpi-sf').textContent = `${sf.length}회`;
-        document.getElementById('enh-kpi-sf-sub').textContent = `성공 ${sfSuccess} · 실패 ${sfFail} · 파괴 ${sfDestroy}`;
+        document.getElementById('enh-kpi-sf-sub').textContent = `성공 ${sfSuccess} · 실패 ${sfFail} · 파괴 ${sfDestroy} · 약 ${formatMeso(totalSfMesoRaw / EOK)}`;
         document.getElementById('enh-kpi-pot').textContent = `${pot.length}회`;
-        document.getElementById('enh-kpi-pot-sub').textContent = `등급 상승 ${potUp}회`;
+        document.getElementById('enh-kpi-pot-sub').textContent = `등급 상승 ${potUp}회 · 약 ${formatMeso(totalPotMesoRaw / EOK)}`;
         document.getElementById('enh-kpi-cube').textContent = `${cube.length}회`;
         document.getElementById('enh-kpi-cube-sub').textContent = `등급 상승 ${cubeUp}회`;
         document.getElementById('enh-kpi-date').textContent = (eh && eh.date) ? eh.date : '-';
-        document.getElementById('enh-kpi-source').textContent = eh ? (eh.isDemo ? '데모 상세 이력' : 'NEXON Open API 실데이터') : 'API 조회 대기';
+        document.getElementById('enh-kpi-source').textContent = eh
+          ? `${eh.isDemo ? '데모' : 'API'} · 총 사용 약 ${formatMeso(totalAllMesoEok)} (${formatKRW(mesoToKRW(totalAllMesoEok))})`
+          : 'API 조회 대기';
 
         const q = (document.getElementById('enh-search-item').value || '').trim().toLowerCase();
         const combined = [];
@@ -6307,9 +6741,11 @@
         gridEl.innerHTML = groups.map(g => {
           const isSelected = g.name === selectedEnhItemName;
           const badges = [];
+          const itemCost = getEnhItemMesoSummary(g.name, g.entries);
           if (g.sfCount) badges.push(`<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800">★ 스타포스 ${g.sfCount}회</span>`);
           if (g.potCount) badges.push(`<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-100 text-indigo-700">잠재 ${g.potCount}회</span>`);
           if (g.cubeCount) badges.push(`<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700">큐브 ${g.cubeCount}회</span>`);
+          if (itemCost.totalMeso > 0) badges.push(`<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800 tabular-nums">${itemCost.hasManual ? '입력 ' : '약 '}${formatMeso(itemCost.totalMeso / EOK)}</span>`);
 
           const highlights = [];
           if (g.latestStar !== null) highlights.push(`<span class="text-amber-600 font-bold">★${g.latestStar}</span>`);
@@ -6349,6 +6785,11 @@
           { key: 'cube', label: `큐브 (${sel.cubeCount})` }
         ];
 
+        const selCost = getEnhItemMesoSummary(sel.name, sel.entries);
+        const selTotalEok = selCost.totalMeso / EOK;
+        const levelOpts = [100, 120, 130, 140, 150, 160, 200, 250];
+        const manualRawVal = state.enhItemManualMeso && state.enhItemManualMeso[sel.name] !== undefined ? state.enhItemManualMeso[sel.name] : '';
+
         detailEl.innerHTML = `
           <div class="p-4 sm:p-5 bg-gradient-to-r from-[#1b202c] to-[#262e40] text-white">
             <div class="flex items-center gap-3.5">
@@ -6359,18 +6800,51 @@
                   ${sel.latestStar !== null ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">최근 ★${sel.latestStar}</span>` : ''}
                   ${sel.latestGrade ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">${escapeHTML(sel.latestGrade)}</span>` : ''}
                 </div>
-                <p class="text-xs text-slate-300 mt-1">
-                  ${sel.charName ? `${escapeHTML(sel.charName)} · ` : ''}총 ${sel.entries.length}회 강화 기록 (스타포스 ${sel.sfCount} · 잠재 ${sel.potCount} · 큐브 ${sel.cubeCount})
+                <p class="text-xs text-slate-300 mt-1 flex items-center gap-1.5 flex-wrap">
+                  ${sel.charName ? `${getCharAvatarHTML(sel.charName, 'w-8 h-8 rounded-lg')}<span class="font-semibold text-white">${escapeHTML(sel.charName)}</span> · ` : ''}<span>총 ${sel.entries.length}회 강화 기록 (스타포스 ${sel.sfCount} · 잠재 ${sel.potCount} · 큐브 ${sel.cubeCount})</span>
                 </p>
                 <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px]">
                   ${sel.sfCount ? `<span class="px-2 py-0.5 rounded-lg bg-white/10 text-amber-200">스타포스 성공 ${sel.sfSuccess} / 파괴 ${sel.sfDestroy}</span>` : ''}
                   ${sel.upgradedCount ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-200 font-semibold">잠재 등급 상승 ${sel.upgradedCount}회</span>` : ''}
+                  ${!resolveEnhancementItemVisual(sel.name).iconUrl ? `<span class="px-2 py-0.5 rounded-lg bg-white/10 text-slate-300">미착용 장비(분류 아이콘 표시)</span>` : ''}
                 </div>
+              </div>
+            </div>
+
+            <!-- Per-Item Meso Cost Summary Bar -->
+            <div class="mt-3.5 pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="px-3 py-2 rounded-xl bg-white/10">
+                <p class="text-[10px] text-amber-200 font-semibold">스타포스 예상 사용</p>
+                <p class="font-extrabold text-white mt-0.5 tabular-nums">${formatMeso(selCost.sfMeso / EOK)} 메소</p>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-white/10">
+                <p class="text-[10px] text-indigo-200 font-semibold">잠재 재설정 예상 사용</p>
+                <p class="font-extrabold text-white mt-0.5 tabular-nums">${formatMeso(selCost.potMeso / EOK)} 메소</p>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30">
+                <p class="text-[10px] text-emerald-200 font-semibold">아이템 총 사용 메소 ${selCost.hasManual ? '(직접입력)' : '(자동계산)'}</p>
+                <p class="font-extrabold text-white mt-0.5 tabular-nums">${formatMeso(selTotalEok)} 메소 <span class="text-[10px] font-medium text-emerald-200">(≈ ${formatKRW(mesoToKRW(selTotalEok))})</span></p>
               </div>
             </div>
           </div>
 
           <div class="p-4 sm:p-5 space-y-3">
+            <!-- Level & Manual Cost Adjustment -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <span>장비 레벨</span>
+                <select id="enh-item-level-select" data-item-name="${escapeHTML(sel.name)}" class="px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                  ${levelOpts.map(lv => `<option value="${lv}" ${selCost.reqLev === lv ? 'selected' : ''}>Lv.${lv}</option>`).join('')}
+                </select>
+              </label>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-semibold text-slate-600">실제 총 사용 직접입력:</span>
+                <input id="enh-item-manual-meso" data-item-name="${escapeHTML(sel.name)}" type="number" min="0" step="1" value="${escapeHTML(String(manualRawVal))}" placeholder="예: 1500000000" class="w-36 px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white text-right tabular-nums focus:outline-none focus:border-indigo-500" />
+                <span id="enh-item-manual-hint" class="text-[11px] font-bold text-indigo-600">${manualRawVal !== '' ? formatKoreanUnit(Number(manualRawVal) || 0) : '자동'}</span>
+                ${selCost.hasManual ? `<button id="btn-enh-reset-manual" data-item-name="${escapeHTML(sel.name)}" type="button" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700">자동복귀</button>` : ''}
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
               <div class="flex flex-wrap items-center gap-1 bg-slate-100 rounded-xl p-1 text-xs font-semibold">
                 ${subBtns.map(b => `
@@ -6382,11 +6856,49 @@
 
             <div class="space-y-2.5 max-h-[560px] overflow-y-auto pr-0.5">
               ${detailEntries.length
-                ? detailEntries.map(renderEnhancementLogCardHTML).join('')
+                ? detailEntries.map(e => renderEnhancementLogCardHTML(e, selCost.reqLev)).join('')
                 : '<p class="text-xs text-slate-400 text-center py-8">해당 분류의 이력이 없습니다.</p>'}
             </div>
           </div>
         `;
+
+        const lvSel = document.getElementById('enh-item-level-select');
+        if (lvSel) {
+          lvSel.addEventListener('change', () => {
+            const iName = lvSel.dataset.itemName;
+            if (!state.enhItemLevels || typeof state.enhItemLevels !== 'object') state.enhItemLevels = {};
+            state.enhItemLevels[iName] = Number(lvSel.value) || 160;
+            saveState();
+            renderEnhancementsTab();
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+        const manInp = document.getElementById('enh-item-manual-meso');
+        if (manInp) {
+          manInp.addEventListener('change', () => {
+            const iName = manInp.dataset.itemName;
+            if (!state.enhItemManualMeso || typeof state.enhItemManualMeso !== 'object') state.enhItemManualMeso = {};
+            const raw = manInp.value.trim();
+            if (raw === '') {
+              delete state.enhItemManualMeso[iName];
+            } else {
+              state.enhItemManualMeso[iName] = Math.max(0, Math.round(Number(raw) || 0));
+            }
+            saveState();
+            renderEnhancementsTab();
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+        const rstBtn = document.getElementById('btn-enh-reset-manual');
+        if (rstBtn) {
+          rstBtn.addEventListener('click', () => {
+            const iName = rstBtn.dataset.itemName;
+            if (state.enhItemManualMeso) delete state.enhItemManualMeso[iName];
+            saveState();
+            renderEnhancementsTab();
+            if (window.lucide) lucide.createIcons();
+          });
+        }
 
         // Attach safe image error fallback handlers
         document.querySelectorAll('.enh-item-img').forEach(img => {
@@ -6865,6 +7377,7 @@ function doPost(e) {
         syncFarmBaselineInputs();
         populateFilterCategories('all');
         renderAll();
+      setTimeout(() => { hydrateMissingCharImages(); }, 300);
         syncCharInputs(state.defaultCharName);
         updateAutoBadges();
         setupAutoSyncTimer();
