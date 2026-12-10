@@ -1437,6 +1437,8 @@
           </div>
         </div>
 
+        <div id="enh-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl px-3.5 py-2 space-y-1"></div>
+
         <!-- 4 Summary KPIs (Counts & Outcomes Only, No Price) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
@@ -2066,8 +2068,8 @@
 
       // [고정 설정] 구글 사이트 도구 등 저장이 초기화되는 환경에서는 아래 따옴표('') 안에 본인 주소를 직접 넣어두면 영구 유지됩니다.
       const PRESET_CLOUD_CONFIG = {
-        sheetUrl: 'https://script.google.com/macros/s/AKfycbywFfc9_lk9nG7rmWOBbGcYLUZFtZ7B6FIWTPN3H5MhV5tTNnfEFlGNlTgxs9IGxTHg/exec',
-        apiKey: 'test_2410a110c553934db1bf540aba4f68fe3ea7a5d539bf2179c42ede4c6a522608efe8d04e6d233bd35cf2fabdeb93fb0d',
+        sheetUrl: '',
+        apiKey: '',
         defaultChar: ''
       };
 
@@ -3324,8 +3326,9 @@
 
       const charImageAttemptedSet = new Set();
       let charImageHydrating = false;
+      let charImageCooldownUntil = 0;
       async function hydrateMissingCharImages() {
-        if (!state.apiKey || charImageHydrating) return;
+        if (!state.apiKey || charImageHydrating || Date.now() < charImageCooldownUntil) return;
         const candidates = new Set();
         (state.equipChars || []).forEach(n => { if (n) candidates.add(n); });
         (state.schedChars || []).forEach(n => { if (n) candidates.add(n); });
@@ -3369,9 +3372,11 @@
                 updated = true;
               }
             } catch (err) {
-              if (!String((err && err.message) || '').includes('429')) {
-                charImageAttemptedSet.add(name);
+              if (String((err && err.message) || '').includes('429')) {
+                charImageCooldownUntil = Date.now() + 30000;
+                break;
               }
+              charImageAttemptedSet.add(name);
             }
           }
           if (updated) {
@@ -4723,10 +4728,14 @@
 
       let nexonQueueChain = Promise.resolve();
       let lastNexonCallAt = 0;
+      let nexonCooldownUntil = 0;
+      const nexonOcidCache = new Map();
       function scheduleNexonSlot() {
         const next = nexonQueueChain.then(async () => {
           const now = Date.now();
-          const waitMs = Math.max(0, 240 - (now - lastNexonCallAt));
+          const slotWait = Math.max(0, 380 - (now - lastNexonCallAt));
+          const coolWait = Math.max(0, nexonCooldownUntil - now);
+          const waitMs = Math.max(slotWait, coolWait);
           if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
           lastNexonCallAt = Date.now();
         });
@@ -4737,13 +4746,19 @@
       async function nexonFetch(endpointPath, retryCount = 0) {
         const apiKey = (state.apiKey || document.getElementById('input-api-key').value || '').trim();
         if (!apiKey) throw new Error('먼저 NEXON Open API Key를 입력하고 저장해 주세요.');
+        const isIdLookup = endpointPath.startsWith('/maplestory/v1/id?character_name=');
+        if (isIdLookup && nexonOcidCache.has(endpointPath)) {
+          return nexonOcidCache.get(endpointPath);
+        }
         await scheduleNexonSlot();
         const res = await fetch(`https://open.api.nexon.com${endpointPath}`, {
           method: 'GET',
           headers: { 'x-nxopen-api-key': apiKey }
         });
-        if (res.status === 429 && retryCount < 3) {
-          await new Promise(r => setTimeout(r, 1100 * (retryCount + 1)));
+        if (res.status === 429 && retryCount < 4) {
+          const backoff = 2200 * (retryCount + 1);
+          nexonCooldownUntil = Math.max(nexonCooldownUntil, Date.now() + backoff);
+          await new Promise(r => setTimeout(r, backoff));
           return nexonFetch(endpointPath, retryCount + 1);
         }
         if (!res.ok) {
@@ -4754,10 +4769,14 @@
           } catch (e) {}
           if (res.status === 400) throw new Error(`요청 파라미터 오류(400)${errDetail}`);
           if (res.status === 403) throw new Error(`유효하지 않거나 권한이 없는 API Key입니다(403)${errDetail}`);
-          if (res.status === 429) throw new Error(`API 호출 한도를 초과했습니다(429). 잠시 후 다시 시도해 주세요.`);
+          if (res.status === 429) throw new Error(`API 호출 한도를 초과했습니다(429). 3~5초 후 다시 시도하거나, 개발용 키 일일 한도(1,000건) 초과 여부를 확인해 주세요.`);
           throw new Error(`API 응답 오류 (${res.status})${errDetail}`);
         }
-        return res.json();
+        const data = await res.json();
+        if (isIdLookup && data && data.ocid) {
+          nexonOcidCache.set(endpointPath, data);
+        }
+        return data;
       }
 
 
@@ -4789,21 +4808,70 @@
         }
       }
 
+      function showEnhError(msg) {
+        const box = document.getElementById('enh-error-box');
+        if (!box) return;
+        if (!msg) {
+          box.classList.add('hidden');
+          box.textContent = '';
+        } else {
+          box.classList.remove('hidden');
+          box.textContent = msg;
+        }
+      }
+
+      async function fetchHistoryEndpointAll(basePath, listKey, dateStr) {
+        const first = await nexonFetch(`${basePath}?count=1000&date=${encodeURIComponent(dateStr)}`);
+        const items = Array.isArray(first && first[listKey]) ? [...first[listKey]] : [];
+        let cursor = first && first.next_cursor;
+        let page = 0;
+        while (cursor && page < 3) {
+          page++;
+          const nextRes = await nexonFetch(`${basePath}?count=1000&cursor=${encodeURIComponent(cursor)}`);
+          if (Array.isArray(nextRes && nextRes[listKey])) {
+            items.push(...nextRes[listKey]);
+          }
+          cursor = nextRes && nextRes.next_cursor;
+        }
+        return { count: Math.max(Number(first && first.count) || 0, items.length), items };
+      }
+
       async function fetchHistoryForDate(dateStr, silent) {
         showApiError('');
+        showEnhError('');
+        const apiKey = (state.apiKey || document.getElementById('input-api-key').value || '').trim();
+        if (!apiKey) {
+          const msg = '먼저 [API 연동] 탭에서 NEXON Open API Key를 입력하고 저장해 주세요.';
+          if (!silent) {
+            showApiError(msg);
+            showEnhError(msg);
+            showToast(msg);
+          }
+          return false;
+        }
         try {
-          const [sf, pot, cube] = await Promise.all([
-            nexonFetch(`/maplestory/v1/history/starforce?count=1000&date=${dateStr}`).catch(() => ({ count: 0, starforce_history: [] })),
-            nexonFetch(`/maplestory/v1/history/potential?count=1000&date=${dateStr}`).catch(() => ({ count: 0, potential_history: [] })),
-            nexonFetch(`/maplestory/v1/history/cube?count=1000&date=${dateStr}`).catch(() => ({ count: 0, cube_history: [] }))
+          const [sfRes, potRes, cubeRes] = await Promise.allSettled([
+            fetchHistoryEndpointAll('/maplestory/v1/history/starforce', 'starforce_history', dateStr),
+            fetchHistoryEndpointAll('/maplestory/v1/history/potential', 'potential_history', dateStr),
+            fetchHistoryEndpointAll('/maplestory/v1/history/cube', 'cube_history', dateStr)
           ]);
-          const sfList = sf.starforce_history || [];
-          const potList = pot.potential_history || [];
-          const cubeList = cube.cube_history || [];
+
+          const failures = [];
+          if (sfRes.status === 'rejected') failures.push(`스타포스: ${sfRes.reason?.message || '오류'}`);
+          if (potRes.status === 'rejected') failures.push(`잠재능력: ${potRes.reason?.message || '오류'}`);
+          if (cubeRes.status === 'rejected') failures.push(`큐브: ${cubeRes.reason?.message || '오류'}`);
+
+          if (failures.length === 3) {
+            throw new Error(failures[0]);
+          }
+
+          const sfList = sfRes.status === 'fulfilled' ? sfRes.value.items : [];
+          const potList = potRes.status === 'fulfilled' ? potRes.value.items : [];
+          const cubeList = cubeRes.status === 'fulfilled' ? cubeRes.value.items : [];
           const sfDestroy = sfList.filter(x => String(x.item_upgrade_result || '').includes('파괴')).length;
-          const sfCount = sf.count || sfList.length;
-          const potCount = pot.count || potList.length;
-          const cubeCount = cube.count || cubeList.length;
+          const sfCount = sfRes.status === 'fulfilled' ? sfRes.value.count : 0;
+          const potCount = potRes.status === 'fulfilled' ? potRes.value.count : 0;
+          const cubeCount = cubeRes.status === 'fulfilled' ? cubeRes.value.count : 0;
 
           fetchedApiHistory = {
             date: dateStr,
@@ -4831,13 +4899,27 @@
           // Auto-cache official NEXON MapleStory item icons for characters in history
           hydrateEnhancementItemIcons([...sfList, ...potList, ...cubeList]);
 
+          const totalFetched = sfList.length + potList.length + cubeList.length;
           if (!silent) {
-            showToast(`${dateStr} 스타포스·잠재·큐브 상세 이력을 불러왔습니다.`);
+            if (failures.length > 0) {
+              showEnhError(`일부 이력 조회 실패 (${failures.join(' / ')}). 성공한 항목만 표시됩니다.`);
+            }
+            if (totalFetched === 0 && failures.length === 0) {
+              showEnhError(`${dateStr} 날짜의 스타포스·잠재·큐브 API 기록이 0건입니다. (오늘 기록은 반영까지 약 5분 소요되며, 강화를 진행한 과거 날짜를 선택해 보세요.)`);
+              showToast(`${dateStr} 강화·잠재 이력이 없습니다.`);
+            } else {
+              showToast(`${dateStr} 스타포스 ${sfList.length}건 · 잠재 ${potList.length}건 · 큐브 ${cubeList.length}건을 불러왔습니다.`);
+            }
           }
+          return true;
         } catch (err) {
+          const errMsg = `이력 조회 실패: ${err.message} (API Key 권한·유효기간 또는 조회 날짜 범위를 확인해 주세요. 잠재능력은 2024-01-25 이후, 스타포스는 2023-12-27 이후 날짜만 조회 가능합니다.)`;
           if (!silent) {
-            showApiError(`이력 조회 실패: ${err.message}. (브라우저 보안 정책으로 직접 호출이 차단될 경우, 데모 체험으로 기능을 확인하거나 로컬 프록시/파이썬 스크립트를 활용해 주세요.)`);
+            showApiError(errMsg);
+            showEnhError(errMsg);
+            showToast(`이력 조회 실패: ${err.message}`);
           }
+          return false;
         }
       }
 
@@ -7050,7 +7132,9 @@
                   updated = true;
                 }
               });
-            } catch (_) {}
+            } catch (err) {
+              if (String((err && err.message) || '').includes('429')) break;
+            }
           }
           if (updated) {
             saveState();
@@ -7622,12 +7706,24 @@
       document.getElementById('input-enh-date').value = getTodayKST();
 
       document.getElementById('btn-fetch-enhancements').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-fetch-enhancements');
+        const origHtml = btn.innerHTML;
         const d = document.getElementById('input-enh-date').value || getTodayKST();
-        await fetchHistoryForDate(d, false);
-        selectedEnhItemName = '';
-        enhDetailSubFilter = 'all';
-        renderEnhancementsTab();
-        if (window.lucide) lucide.createIcons();
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-wait');
+        btn.innerHTML = '<span>조회 중...</span>';
+        try {
+          await fetchHistoryForDate(d, false);
+          selectedEnhItemName = '';
+          enhDetailSubFilter = 'all';
+          renderEnhancementsTab();
+          if (window.lucide) lucide.createIcons();
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-wait');
+          btn.innerHTML = origHtml;
+          if (window.lucide) lucide.createIcons();
+        }
       });
 
       document.getElementById('btn-demo-enhancements').addEventListener('click', () => {
