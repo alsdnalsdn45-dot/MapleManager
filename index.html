@@ -774,9 +774,10 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-            <button type="button" id="mp-type-buy" data-mp-type="buy" class="mp-type-btn py-2 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-2xs transition">메소 구매 (1:1)</button>
-            <button type="button" id="mp-type-sell" data-mp-type="sell" class="mp-type-btn py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">메소 판매 (-1%)</button>
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="mp-type-buy" data-mp-type="buy" class="mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-2xs transition">메소 구매 (1:1)</button>
+            <button type="button" id="mp-type-sell" data-mp-type="sell" class="mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">메소 판매 (-1%)</button>
+            <button type="button" id="mp-type-epic" data-mp-type="epic" class="mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">에픽던전 보상</button>
           </div>
 
           <form id="mp-trade-form" class="space-y-3.5">
@@ -785,21 +786,31 @@
                 <label for="mp-date" class="block text-xs font-semibold text-slate-600 mb-1">거래 날짜</label>
                 <input id="mp-date" type="date" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500" />
               </div>
-              <div>
+              <div id="mp-rate-wrap">
                 <div class="flex items-center justify-between mb-1">
                   <label for="mp-rate-eok" class="block text-xs font-semibold text-slate-600">1억당 시세 (MP)</label>
                   <span id="hint-mp-rate" class="text-[11px] font-semibold text-violet-600 tabular-nums hidden"></span>
                 </div>
-                <input id="mp-rate-eok" type="number" min="1" step="any" required value="2500" class="w-full px-3 py-2 text-xs font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500" />
+                <input id="mp-rate-eok" type="number" min="1" step="any" value="2500" class="w-full px-3 py-2 text-xs font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500" />
+              </div>
+              <div id="mp-epic-dungeon-wrap" class="hidden">
+                <label for="mp-epic-dungeon" class="block text-xs font-semibold text-slate-600 mb-1">에픽던전 선택</label>
+                <select id="mp-epic-dungeon" class="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-violet-500">
+                  <option value="하이마운틴">하이마운틴 (7,500 MP)</option>
+                  <option value="앵글러 컴퍼니">앵글러 컴퍼니 (10,000 MP)</option>
+                  <option value="악몽선경">악몽선경 (12,500 MP)</option>
+                  <option value="아우룸 레기스">아우룸 레기스 (15,000 MP)</option>
+                  <option value="기타 에픽던전">기타 에픽던전</option>
+                </select>
               </div>
             </div>
 
-            <div>
+            <div id="mp-market-meso-wrap">
               <div class="flex items-center justify-between mb-1">
                 <label for="mp-meso-raw" class="block text-xs font-semibold text-slate-600">거래 메소 (기본 단위)</label>
                 <span id="hint-mp-meso" class="text-xs font-semibold text-emerald-600 tabular-nums">0메소</span>
               </div>
-              <input id="mp-meso-raw" type="number" min="1" step="any" required placeholder="예: 1000000000" class="w-full px-3 py-2 text-sm font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500" />
+              <input id="mp-meso-raw" type="number" min="1" step="any" placeholder="예: 1000000000" class="w-full px-3 py-2 text-sm font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500" />
               <div class="flex flex-wrap gap-1.5 mt-2">
                 <button type="button" data-mp-add-meso="100000000" class="mp-quick-meso px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">+1억</button>
                 <button type="button" data-mp-add-meso="500000000" class="mp-quick-meso px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">+5억</button>
@@ -807,6 +818,42 @@
                 <button type="button" data-mp-add-meso="5000000000" class="mp-quick-meso px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">+50억</button>
                 <button type="button" data-mp-add-meso="10000000000" class="mp-quick-meso px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">+100억</button>
                 <button type="button" id="btn-mp-reset-meso" class="ml-auto px-2 py-1 text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition">초기화</button>
+              </div>
+            </div>
+
+            <div id="mp-epic-fields" class="hidden space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="mp-epic-mp" class="block text-xs font-semibold text-slate-600">사용 메이플포인트 (MP)</label>
+                  <span id="hint-mp-epic" class="text-xs font-semibold text-violet-600 tabular-nums">0 MP</span>
+                </div>
+                <input id="mp-epic-mp" type="number" min="1" step="1" placeholder="예: 5000" class="w-full px-3 py-2 text-sm font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button type="button" data-mp-add-epic="1000" class="mp-quick-epic px-2 py-1 text-[11px] font-medium bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-lg transition">+1,000 MP</button>
+                  <button type="button" data-mp-add-epic="5000" class="mp-quick-epic px-2 py-1 text-[11px] font-medium bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-lg transition">+5,000 MP</button>
+                  <button type="button" data-mp-add-epic="10000" class="mp-quick-epic px-2 py-1 text-[11px] font-medium bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-lg transition">+10,000 MP</button>
+                  <button type="button" id="btn-mp-reset-epic" class="ml-auto px-2 py-1 text-[11px] font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition">초기화</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="mp-epic-coin" class="block text-xs font-semibold text-slate-600">획득 코인 (개당 4,000만)</label>
+                  </div>
+                  <div class="relative">
+                    <input id="mp-epic-coin" type="number" min="0" step="1" value="2" class="w-full pr-8 pl-3 py-2 text-xs font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500" />
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">개</span>
+                  </div>
+                  <p id="hint-mp-epic-coin" class="text-[11px] font-semibold text-amber-700 mt-1 tabular-nums">= 8,000만 메소</p>
+                </div>
+                <div>
+                  <label for="mp-epic-frag" class="block text-xs font-semibold text-slate-600 mb-1">획득 솔 에르다 조각 (선택)</label>
+                  <div class="relative">
+                    <input id="mp-epic-frag" type="number" min="0" step="1" placeholder="예: 40" class="w-full pr-8 pl-3 py-2 text-xs font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-cyan-500" />
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">개</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1">보유 조각에 합산</p>
+                </div>
               </div>
             </div>
 
@@ -855,6 +902,7 @@
               <button type="button" data-mp-filter="all" class="mp-filter-btn px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs">전체</button>
               <button type="button" data-mp-filter="buy" class="mp-filter-btn px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800">구매</button>
               <button type="button" data-mp-filter="sell" class="mp-filter-btn px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800">판매</button>
+              <button type="button" data-mp-filter="epic" class="mp-filter-btn px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800">에픽던전</button>
             </div>
           </div>
 
@@ -1349,6 +1397,23 @@
           </div>
         </div>
 
+        <!-- Sol Erda Fragment Count (for 몬스터파크 핸즈 / 조각 / 사냥) -->
+        <div id="field-tx-frag" class="hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="tx-frag" class="block text-xs font-semibold text-slate-600">솔 에르다 조각 수량 (선택)</label>
+            <span class="text-[11px] font-semibold text-cyan-600">입력 시 보유 조각에 자동 합산</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <input id="tx-frag" type="number" min="0" step="1" placeholder="예: 12" class="w-full pr-9 pl-3 py-2 text-sm font-bold text-right border border-slate-200 rounded-xl focus:outline-none focus:border-cyan-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">개</span>
+            </div>
+            <button type="button" data-add-frag="1" class="quick-frag px-2.5 py-2 text-xs font-medium bg-cyan-50 hover:bg-cyan-100 text-cyan-700 rounded-xl transition">+1</button>
+            <button type="button" data-add-frag="5" class="quick-frag px-2.5 py-2 text-xs font-medium bg-cyan-50 hover:bg-cyan-100 text-cyan-700 rounded-xl transition">+5</button>
+            <button type="button" data-add-frag="10" class="quick-frag px-2.5 py-2 text-xs font-medium bg-cyan-50 hover:bg-cyan-100 text-cyan-700 rounded-xl transition">+10</button>
+          </div>
+        </div>
+
         <!-- Memo -->
         <div>
           <label for="tx-memo" class="block text-xs font-semibold text-slate-600 mb-1.5">내용 (메모)</label>
@@ -1505,6 +1570,7 @@
           { name: '주간 보스(주보)', color: '#10b981', icon: 'swords' },
           { name: '월간 보스', color: '#a855f7', icon: 'crown' },
           { name: '사냥 · 재획', color: '#14b8a6', icon: 'flame' },
+          { name: '몬스터파크 핸즈', color: '#0ea5e9', icon: 'sparkles' },
           { name: '조각 · 보스 드랍', color: '#06b6d4', icon: 'gem' },
           { name: '경매장 · 장사', color: '#8b5cf6', icon: 'store' },
           { name: '이벤트 · 기타 메소', color: '#64748b', icon: 'gift' }
@@ -2071,6 +2137,9 @@
           const hourlyMeso = Math.round((valMeso / Number(rec.mins)) * 60 * 10) / 10;
           hourlyBadge = `<span>·</span><span class="text-amber-600 font-medium">시간당 ${formatMeso(hourlyMeso)}</span>`;
         }
+        const fragBadge = (Number(rec.fragCount) || 0) > 0
+          ? `<span>·</span><span class="px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-700 font-semibold">조각 ${Number(rec.fragCount).toLocaleString('ko-KR')}개</span>`
+          : '';
 
         return `
           <div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
@@ -2090,6 +2159,7 @@
                   ${rec.char ? `<span>·</span><span>${escapeHTML(rec.char)}</span>` : ''}
                   ${rec.pay ? `<span>·</span><span>${escapeHTML(rec.pay)}</span>` : ''}
                   ${hourlyBadge}
+                  ${fragBadge}
                 </div>
               </div>
             </div>
@@ -2249,6 +2319,15 @@
 
       let farmTotalMesoTouched = false;
       let farmTotalFragTouched = false;
+
+      function adjustHoldFrag(delta) {
+        const d = Math.round(Number(delta) || 0);
+        if (!d) return;
+        if (!state.farmBaseline) state.farmBaseline = { meso: 0, frag: 0 };
+        const cur = Number(state.farmBaseline.frag) || 0;
+        state.farmBaseline.frag = Math.max(0, Math.round(cur + d));
+        syncFarmBaselineInputs();
+      }
 
       function adjustHoldMeso(deltaRaw) {
         const d = Math.round(Number(deltaRaw) || 0);
@@ -3004,12 +3083,29 @@
         if (feeWrap) feeWrap.classList.toggle('hidden', type !== 'meso');
         document.getElementById('tx-meso-label').textContent = type === 'meso_spend' ? '사용 메소 (기본 단위)' : '획득 메소 (기본 단위)';
         populateModalCategories(type);
+        updateTxFragVisibility();
         updateModalMesoPreview();
         updateKoreanUnitHints();
       }
 
+      function updateTxFragVisibility() {
+        const wrap = document.getElementById('field-tx-frag');
+        if (!wrap) return;
+        const cat = (document.getElementById('tx-category') && document.getElementById('tx-category').value) || '';
+        const showFrag = modalType === 'meso' && (cat === '몬스터파크 핸즈' || cat === '조각 · 보스 드랍' || cat === '사냥 · 재획');
+        wrap.classList.toggle('hidden', !showFrag);
+      }
+
       function syncTxFeePresetUI(feeVal) {
-        document.querySelectorAll('.tx-fee-preset').forEach(btn => {
+        document.getElementById('tx-category').addEventListener('change', updateTxFragVisibility);
+      document.querySelectorAll('.quick-frag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('tx-frag');
+          const cur = parseInt(inp.value, 10) || 0;
+          inp.value = cur + (parseInt(btn.dataset.addFrag, 10) || 0);
+        });
+      });
+      document.querySelectorAll('.tx-fee-preset').forEach(btn => {
           const isAct = parseFloat(btn.dataset.txFee) === parseFloat(feeVal);
           btn.className = isAct
             ? 'tx-fee-preset px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold transition'
@@ -3045,6 +3141,9 @@
           document.getElementById('tx-meso').value = grossM ? Math.round(grossM * EOK) : '';
           document.getElementById('tx-date').value = rec.date;
           document.getElementById('tx-category').value = rec.category;
+          updateTxFragVisibility();
+          const fragEl = document.getElementById('tx-frag');
+          if (fragEl) fragEl.value = rec.fragCount || '';
           document.getElementById('tx-char').value = rec.char || '';
           document.getElementById('tx-minutes').value = rec.mins || '';
           document.getElementById('tx-pay').value = rec.pay || '넥슨캐시';
@@ -3061,6 +3160,9 @@
           document.getElementById('tx-date').value = getTodayKST();
           document.getElementById('tx-char').value = '본캐';
           document.getElementById('tx-minutes').value = '';
+          const fragEl = document.getElementById('tx-frag');
+          if (fragEl) fragEl.value = '';
+          updateTxFragVisibility();
           document.getElementById('tx-pay').value = '넥슨캐시';
           document.getElementById('tx-memo').value = '';
         }
@@ -3139,19 +3241,46 @@
       // Maple Point & Meso Market Logic (Buy 1:1, Sell 1% Fee)
       let mpTradeType = 'buy';
       let mpFilter = 'all';
+      const EPIC_DUNGEON_DEFAULT_MP = {
+        '하이마운틴': 7500,
+        '앵글러 컴퍼니': 10000,
+        '악몽선경': 12500,
+        '아우룸 레기스': 15000
+      };
+      function applyEpicDungeonDefaultMP(force = false) {
+        const dSel = document.getElementById('mp-epic-dungeon');
+        const mpInp = document.getElementById('mp-epic-mp');
+        if (!dSel || !mpInp) return;
+        const defVal = EPIC_DUNGEON_DEFAULT_MP[dSel.value];
+        if (defVal !== undefined && (force || !mpInp.value)) {
+          mpInp.value = String(defVal);
+        }
+      }
 
       function setMpTradeType(type) {
-        mpTradeType = type === 'sell' ? 'sell' : 'buy';
+        mpTradeType = (type === 'sell' || type === 'epic') ? type : 'buy';
+        const isEpic = mpTradeType === 'epic';
         document.querySelectorAll('.mp-type-btn').forEach(btn => {
           const isMe = btn.dataset.mpType === mpTradeType;
           if (!isMe) {
-            btn.className = 'mp-type-btn py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+            btn.className = 'mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
           } else if (mpTradeType === 'buy') {
-            btn.className = 'mp-type-btn py-2 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-2xs transition';
+            btn.className = 'mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-2xs transition';
+          } else if (mpTradeType === 'sell') {
+            btn.className = 'mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg bg-white text-orange-700 shadow-2xs transition';
           } else {
-            btn.className = 'mp-type-btn py-2 text-xs font-bold rounded-lg bg-white text-orange-700 shadow-2xs transition';
+            btn.className = 'mp-type-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg bg-white text-violet-700 shadow-2xs transition';
           }
         });
+        const rateWrap = document.getElementById('mp-rate-wrap');
+        const epicDWrap = document.getElementById('mp-epic-dungeon-wrap');
+        const marketMesoWrap = document.getElementById('mp-market-meso-wrap');
+        const epicFields = document.getElementById('mp-epic-fields');
+        if (rateWrap) rateWrap.classList.toggle('hidden', isEpic);
+        if (epicDWrap) epicDWrap.classList.toggle('hidden', !isEpic);
+        if (marketMesoWrap) marketMesoWrap.classList.toggle('hidden', isEpic);
+        if (epicFields) epicFields.classList.toggle('hidden', !isEpic);
+        if (isEpic) applyEpicDungeonDefaultMP(false);
         updateMpLivePreview();
       }
 
@@ -3178,7 +3307,29 @@
         }
 
         const feeRow = document.getElementById('mp-live-fee-row');
-        if (mpTradeType === 'buy') {
+        if (mpTradeType === 'epic') {
+          const epicMP = Math.max(0, Math.round(parseFloat(document.getElementById('mp-epic-mp').value) || 0));
+          const epicCoin = Math.max(0, parseInt(document.getElementById('mp-epic-coin').value, 10) || 0);
+          const coinMesoRaw = epicCoin * 40000000;
+          const epicFrag = Math.max(0, parseInt(document.getElementById('mp-epic-frag').value, 10) || 0);
+          const dungeon = (document.getElementById('mp-epic-dungeon') && document.getElementById('mp-epic-dungeon').value) || '에픽던전';
+          const hintEpic = document.getElementById('hint-mp-epic');
+          if (hintEpic) hintEpic.textContent = `${epicMP.toLocaleString('ko-KR')} MP`;
+          const hintCoin = document.getElementById('hint-mp-epic-coin');
+          if (hintCoin) hintCoin.textContent = `= ${formatKoreanUnit(coinMesoRaw, '메소')}`;
+          document.getElementById('mp-live-gross-label').textContent = `${dungeon} 리워드 구매`;
+          document.getElementById('mp-live-gross').textContent = `-${epicMP.toLocaleString('ko-KR')} MP`;
+          if (feeRow) feeRow.classList.add('hidden');
+          document.getElementById('mp-live-net-label').textContent = '메포 차감 / 코인·조각 획득';
+          const gainParts = [];
+          if (epicCoin > 0) gainParts.push(`+${formatKoreanUnit(coinMesoRaw, '메소')} (코인 ${epicCoin}개)`);
+          if (epicFrag > 0) gainParts.push(`+조각 ${epicFrag}개`);
+          document.getElementById('mp-live-net').textContent = `-${epicMP.toLocaleString('ko-KR')} MP${gainParts.length ? ' / ' + gainParts.join(' · ') : ''}`;
+          document.getElementById('mp-live-net').className = 'font-bold text-violet-700 tabular-nums';
+          document.getElementById('mp-live-unit-rate').textContent = epicCoin > 0
+            ? `코인 ${epicCoin}개 × 4,000만 = ${formatKoreanUnit(coinMesoRaw, '메소')}`
+            : (epicFrag > 0 ? `조각 1개당 약 ${Math.round(epicMP / epicFrag).toLocaleString('ko-KR')} MP` : '메포 사용 내역으로 기록');
+        } else if (mpTradeType === 'buy') {
           document.getElementById('mp-live-gross-label').textContent = '필요 메이플포인트 (1:1)';
           document.getElementById('mp-live-gross').textContent = `${grossMP.toLocaleString('ko-KR')} MP`;
           if (feeRow) feeRow.classList.add('hidden');
@@ -3232,9 +3383,11 @@
         document.getElementById('mp-kpi-sell-avg').textContent = `실수령 ${avgSellNetRate.toLocaleString('ko-KR')} MP / 1억`;
         document.getElementById('mp-kpi-sell-total').textContent = `총 ${formatKoreanUnit(sellMesoRaw, '메소')} (입력 평균 ${avgSellGrossRate.toLocaleString('ko-KR')})`;
 
+        const epics = state.maplePointLogs.filter(l => l.type === 'epic');
+        const epicSpentMP = epics.reduce((s, l) => s + (Number(l.netMP) || 0), 0);
         const netMPDiff = sellNetMP - buyMP;
         document.getElementById('mp-kpi-net').textContent = `${netMPDiff >= 0 ? '+' : ''}${netMPDiff.toLocaleString('ko-KR')} MP`;
-        document.getElementById('mp-kpi-fee').textContent = `누적 1% 수수료: ${sellFeeMP.toLocaleString('ko-KR')} MP`;
+        document.getElementById('mp-kpi-fee').textContent = `수수료 ${sellFeeMP.toLocaleString('ko-KR')} MP${epicSpentMP > 0 ? ` · 에픽던전 -${epicSpentMP.toLocaleString('ko-KR')} MP (${epics.length}건)` : ''}`;
 
         document.querySelectorAll('.mp-filter-btn').forEach(btn => {
           const isAct = btn.dataset.mpFilter === mpFilter;
@@ -3253,6 +3406,35 @@
           listEl.innerHTML = '<div class="py-10 text-center text-xs text-slate-400 bg-slate-50/70 rounded-xl border border-dashed border-slate-200">등록된 메소마켓 거래 내역이 없습니다.</div>';
         } else {
           listEl.innerHTML = filtered.map(l => {
+            if (l.type === 'epic') {
+              const frag = Number(l.fragCount) || 0;
+              const coin = Number(l.coinCount) || 0;
+              const coinMesoRaw = Number(l.coinMesoRaw) || (coin * 40000000);
+              return `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-violet-200/70 bg-violet-50/40 hover:bg-white transition">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="px-2 py-1 rounded-lg text-[11px] font-bold shrink-0 bg-violet-100 text-violet-700">에픽던전 보상</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-slate-900">${escapeHTML(l.dungeon || '에픽던전')} 리워드 구매</span>
+                        ${coin > 0 ? `<span class="text-[11px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">+코인 ${coin}개 (${formatKoreanUnit(coinMesoRaw, '메소')})</span>` : ''}
+                        ${frag > 0 ? `<span class="text-[11px] font-semibold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded">+조각 ${frag.toLocaleString('ko-KR')}개</span>` : ''}
+                      </div>
+                      <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHTML(l.date || '')}${l.memo ? ` · ${escapeHTML(l.memo)}` : ''}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="text-right">
+                      <p class="text-xs font-bold tabular-nums text-rose-600">-${Number(l.netMP || 0).toLocaleString('ko-KR')} MP</p>
+                      ${coinMesoRaw > 0 ? `<p class="text-[10px] text-emerald-600 font-semibold tabular-nums">+${formatKoreanUnit(coinMesoRaw, '메소')}</p>` : '<p class="text-[10px] text-slate-400">리워드 사용</p>'}
+                    </div>
+                    <button type="button" data-del-mp="${escapeHTML(String(l.id))}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" aria-label="거래 삭제">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
             const isBuy = l.type === 'buy';
             const mesoEok = (Number(l.mesoRaw) || 0) / EOK;
             const unitNet = mesoEok > 0 ? Math.round(((Number(l.netMP) || 0) / mesoEok) * 10) / 10 : 0;
@@ -3318,13 +3500,73 @@
         });
       });
 
+      document.getElementById('mp-epic-mp').addEventListener('input', updateMpLivePreview);
+      document.getElementById('mp-epic-coin').addEventListener('input', updateMpLivePreview);
+      document.getElementById('mp-epic-frag').addEventListener('input', updateMpLivePreview);
+      document.getElementById('mp-epic-dungeon').addEventListener('change', () => {
+        applyEpicDungeonDefaultMP(true);
+        updateMpLivePreview();
+      });
+      document.querySelectorAll('.mp-quick-epic').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('mp-epic-mp');
+          inp.value = Math.round((parseFloat(inp.value) || 0) + (parseFloat(btn.dataset.mpAddEpic) || 0));
+          updateMpLivePreview();
+        });
+      });
+      document.getElementById('btn-mp-reset-epic').addEventListener('click', () => {
+        document.getElementById('mp-epic-mp').value = '';
+        document.getElementById('mp-epic-frag').value = '';
+        updateMpLivePreview();
+      });
+
       document.getElementById('mp-trade-form').addEventListener('submit', e => {
         e.preventDefault();
         const date = document.getElementById('mp-date').value || getTodayKST();
-        const mesoRaw = Math.round(parseFloat(document.getElementById('mp-meso-raw').value) || 0);
-        const ratePerEok = parseFloat(document.getElementById('mp-rate-eok').value) || 0;
         const memo = document.getElementById('mp-memo').value.trim();
         const applyBal = document.getElementById('mp-apply-balance').checked;
+
+        if (mpTradeType === 'epic') {
+          const epicMP = Math.round(parseFloat(document.getElementById('mp-epic-mp').value) || 0);
+          const epicCoin = Math.max(0, parseInt(document.getElementById('mp-epic-coin').value, 10) || 0);
+          const coinMesoRaw = epicCoin * 40000000;
+          const epicFrag = Math.max(0, parseInt(document.getElementById('mp-epic-frag').value, 10) || 0);
+          const dungeon = document.getElementById('mp-epic-dungeon').value || '에픽던전';
+          if (epicMP <= 0) {
+            showToast('에픽던전 리워드 구매에 사용한 메이플포인트를 입력해 주세요.');
+            return;
+          }
+          if (!Array.isArray(state.maplePointLogs)) state.maplePointLogs = [];
+          state.maplePointLogs.push({
+            id: 'mp_' + Date.now(),
+            date,
+            type: 'epic',
+            dungeon,
+            netMP: epicMP,
+            coinCount: epicCoin,
+            coinMesoRaw,
+            fragCount: epicFrag,
+            memo,
+            appliedToBalance: applyBal
+          });
+          if (applyBal) {
+            state.maplePoints = Math.max(0, (Number(state.maplePoints) || 0) - epicMP);
+            if (coinMesoRaw > 0) adjustHoldMeso(coinMesoRaw);
+            if (epicFrag > 0) adjustHoldFrag(epicFrag);
+          }
+          applyEpicDungeonDefaultMP(true);
+          document.getElementById('mp-epic-coin').value = '2';
+          document.getElementById('mp-epic-frag').value = '';
+          document.getElementById('mp-memo').value = '';
+          saveState();
+          renderAll();
+          if (window.lucide) lucide.createIcons();
+          showToast(`${dungeon} 리워드 구매 기록됨 (-${epicMP.toLocaleString('ko-KR')} MP${coinMesoRaw > 0 ? ` / +${formatKoreanUnit(coinMesoRaw, '메소')}` : ''}${epicFrag > 0 ? ` / +조각 ${epicFrag}개` : ''})`);
+          return;
+        }
+
+        const mesoRaw = Math.round(parseFloat(document.getElementById('mp-meso-raw').value) || 0);
+        const ratePerEok = parseFloat(document.getElementById('mp-rate-eok').value) || 0;
         if (mesoRaw <= 0 || ratePerEok <= 0) {
           showToast('거래 메소와 1억당 시세를 정확히 입력해 주세요.');
           return;
@@ -3385,7 +3627,12 @@
           let curMeso = Number(state.farmBaseline.meso) || 0;
           if (curMeso > 0 && curMeso < 100000) curMeso = Math.round(curMeso * EOK);
           const curMP = Number(state.maplePoints) || 0;
-          if (log.type === 'buy') {
+          if (log.type === 'epic') {
+            state.maplePoints = curMP + (Number(log.netMP) || 0);
+            const revCoinMeso = Number(log.coinMesoRaw) || ((Number(log.coinCount) || 0) * 40000000);
+            if (revCoinMeso > 0) adjustHoldMeso(-revCoinMeso);
+            if ((Number(log.fragCount) || 0) > 0) adjustHoldFrag(-Number(log.fragCount));
+          } else if (log.type === 'buy') {
             state.farmBaseline.meso = Math.max(0, curMeso - (Number(log.mesoRaw) || 0));
             state.maplePoints = curMP + (Number(log.netMP) || 0);
           } else {
@@ -3459,6 +3706,8 @@
         const category = document.getElementById('tx-category').value;
         const charName = document.getElementById('tx-char').value.trim();
         const mins = modalType === 'meso' ? (parseInt(document.getElementById('tx-minutes').value, 10) || 0) : 0;
+        const fragEl = document.getElementById('tx-frag');
+        const fragCount = (modalType === 'meso' && fragEl) ? Math.max(0, parseInt(fragEl.value, 10) || 0) : 0;
         const pay = isMesoType ? '' : document.getElementById('tx-pay').value;
         let memo = document.getElementById('tx-memo').value.trim();
 
@@ -3469,7 +3718,7 @@
           memo = `${memo} (수수료 ${feePct}% 차감)`;
         }
 
-        const payload = { id: id || ('r_' + Date.now()), type: modalType, date, krw, meso, ...(feePct > 0 ? { grossMeso, feePct } : {}), category, char: charName, pay, mins, memo };
+        const payload = { id: id || ('r_' + Date.now()), type: modalType, date, krw, meso, ...(feePct > 0 ? { grossMeso, feePct } : {}), ...(fragCount > 0 ? { fragCount } : {}), category, char: charName, pay, mins, memo };
         const newMesoDelta = modalType === 'meso' ? Math.round(meso * EOK) : (modalType === 'meso_spend' ? -Math.round(meso * EOK) : 0);
         if (id) {
           const idx = state.records.findIndex(r => r.id === id);
@@ -3479,12 +3728,14 @@
               ? Math.round((Number(oldRec.meso) || 0) * EOK)
               : (oldRec.type === 'meso_spend' ? -Math.round((Number(oldRec.meso) || 0) * EOK) : 0);
             adjustHoldMeso(newMesoDelta - oldMesoDelta);
+            adjustHoldFrag(fragCount - (Number(oldRec.fragCount) || 0));
             state.records[idx] = payload;
           }
           showToast('기록이 수정되었습니다.');
         } else {
           state.records.push(payload);
           adjustHoldMeso(newMesoDelta);
+          if (fragCount > 0) adjustHoldFrag(fragCount);
           showToast('새 내역이 기록되었습니다.');
         }
 
@@ -3510,6 +3761,7 @@
           openConfirm('내역 삭제', `"${rec.memo}" 내역을 삭제할까요?`, () => {
             if (rec.type === 'meso') {
               adjustHoldMeso(-Math.round((Number(rec.meso) || 0) * EOK));
+              if ((Number(rec.fragCount) || 0) > 0) adjustHoldFrag(-Number(rec.fragCount));
             } else if (rec.type === 'meso_spend') {
               adjustHoldMeso(Math.round((Number(rec.meso) || 0) * EOK));
             }
