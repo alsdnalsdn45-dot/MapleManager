@@ -39,6 +39,230 @@
       -webkit-appearance: none;
       margin: 0;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Dark Mode Overrides */
+    html.dark body {
+      background-color: #0b1120 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark header {
+      background-color: rgba(15, 23, 42, 0.94) !important;
+      backdrop-filter: blur(12px);
+      border-color: #1e293b !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    html.dark .bg-slate-900 {
+      background-color: #334155 !important;
+      border-color: #475569 !important;
+    }
+    html.dark .hover\:bg-slate-800:hover {
+      background-color: #475569 !important;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/95 {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/80,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/50 {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #334155 !important;
+    }
+    html.dark .hover\:bg-slate-50\/80:hover,
+    html.dark .hover\:bg-slate-50\/70:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-white:hover {
+      background-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    html.dark .hover\:text-slate-800:hover {
+      color: #f8fafc !important;
+    }
+    html.dark .hover\:bg-sky-100:hover {
+      background-color: rgba(14, 165, 233, 0.25) !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-100 {
+      border-color: #334155 !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+    html.dark input:not([type="checkbox"]):not([type="radio"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark .tab-active {
+      background-color: #f97316 !important;
+      color: #ffffff !important;
+    }
+    html.dark .tab-inactive {
+      color: #cbd5e1 !important;
+    }
+    html.dark .tab-inactive:hover {
+      background-color: #334155 !important;
+      color: #ffffff !important;
+    }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/70 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .bg-indigo-50\/70,
+    html.dark .bg-indigo-50\/30,
+    html.dark .bg-indigo-50 {
+      background-color: rgba(99, 102, 241, 0.15) !important;
+      border-color: rgba(99, 102, 241, 0.35) !important;
+    }
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-50\/70 {
+      background-color: rgba(244, 63, 94, 0.15) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/50 {
+      background-color: rgba(16, 185, 129, 0.15) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .bg-sky-50 {
+      background-color: rgba(14, 165, 233, 0.15) !important;
+      border-color: rgba(14, 165, 233, 0.35) !important;
+    }
+    html.dark .bg-violet-50,
+    html.dark .bg-violet-50\/40 {
+      background-color: rgba(139, 92, 246, 0.16) !important;
+      border-color: rgba(139, 92, 246, 0.35) !important;
+    }
+    html.dark .bg-cyan-50 {
+      background-color: rgba(6, 182, 212, 0.16) !important;
+      border-color: rgba(6, 182, 212, 0.35) !important;
+    }
+    html.dark .border-amber-200\/80,
+    html.dark .border-amber-300 {
+      border-color: rgba(245, 158, 11, 0.38) !important;
+    }
+    html.dark .border-cyan-200\/80,
+    html.dark .border-cyan-300 {
+      border-color: rgba(6, 182, 212, 0.38) !important;
+    }
+    html.dark .border-emerald-200\/80,
+    html.dark .border-emerald-300 {
+      border-color: rgba(16, 185, 129, 0.38) !important;
+    }
+    html.dark .border-violet-200\/80,
+    html.dark .border-violet-300 {
+      border-color: rgba(139, 92, 246, 0.38) !important;
+    }
+    html.dark .border-sky-200,
+    html.dark .border-sky-200\/80 {
+      border-color: rgba(14, 165, 233, 0.38) !important;
+    }
+    html.dark .border-rose-200,
+    html.dark .border-rose-200\/80 {
+      border-color: rgba(244, 63, 94, 0.38) !important;
+    }
+    html.dark .border-indigo-200,
+    html.dark .border-indigo-200\/80 {
+      border-color: rgba(99, 102, 241, 0.38) !important;
+    }
+    html.dark .text-amber-950,
+    html.dark .text-amber-900,
+    html.dark .text-amber-800 {
+      color: #fde68a !important;
+    }
+    html.dark .text-amber-700,
+    html.dark .text-amber-600 {
+      color: #fcd34d !important;
+    }
+    html.dark .text-cyan-950,
+    html.dark .text-cyan-900,
+    html.dark .text-cyan-800 {
+      color: #a5f3fc !important;
+    }
+    html.dark .text-cyan-700,
+    html.dark .text-cyan-600 {
+      color: #67e8f9 !important;
+    }
+    html.dark .text-emerald-950,
+    html.dark .text-emerald-900,
+    html.dark .text-emerald-800 {
+      color: #a7f3d0 !important;
+    }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-600 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .text-violet-950,
+    html.dark .text-violet-900,
+    html.dark .text-violet-800 {
+      color: #ddd6fe !important;
+    }
+    html.dark .text-violet-700,
+    html.dark .text-violet-600 {
+      color: #c4b5fd !important;
+    }
+    html.dark .text-indigo-950,
+    html.dark .text-indigo-900,
+    html.dark .text-indigo-800 {
+      color: #c7d2fe !important;
+    }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-600 {
+      color: #a5b4fc !important;
+    }
+    html.dark .text-rose-950,
+    html.dark .text-rose-900,
+    html.dark .text-rose-800 {
+      color: #fecdd3 !important;
+    }
+    html.dark .text-rose-700,
+    html.dark .text-rose-600 {
+      color: #fda4af !important;
+    }
+    html.dark .text-sky-950,
+    html.dark .text-sky-900,
+    html.dark .text-sky-800 {
+      color: #bae6fd !important;
+    }
+    html.dark .text-sky-700,
+    html.dark .text-sky-600 {
+      color: #7dd3fc !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -75,6 +299,10 @@
         </div>
 
         <!-- PWA Install Button -->
+        <button id="btn-theme-toggle" type="button" title="다크모드 / 라이트모드 전환" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-slate-200 transition shrink-0">
+          <span id="theme-toggle-icon-wrap" class="inline-flex items-center"><i data-lucide="moon" class="w-3.5 h-3.5"></i></span>
+          <span id="theme-toggle-label" class="hidden sm:inline">다크모드</span>
+        </button>
         <button id="btn-app-update" type="button" title="GitHub 최신 버전으로 앱 안에서 바로 업데이트 (데이터 유지)" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-slate-200 transition shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">업데이트</span>
@@ -93,8 +321,8 @@
     </div>
 
     <!-- Sub-bar: Navigation Tabs + Live Meso Exchange Rate -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1 overflow-x-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-2.5 flex flex-col gap-2">
+      <div id="header-nav-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 cursor-grab active:cursor-grabbing select-none">
         <button type="button" data-tab="dashboard" class="nav-tab tab-active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap inline-flex items-center gap-1.5">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
           <span>대시보드</span>
@@ -138,7 +366,7 @@
       </div>
 
       <!-- Live Meso & Sol Erda Fragment Rate Widgets -->
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
         <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1 text-xs">
           <i data-lucide="circle-dollar-sign" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
           <span class="font-medium text-amber-900 whitespace-nowrap">1억 메소 시세</span>
@@ -7615,6 +7843,103 @@ function doPost(e) {
         }
       });
 
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        try { localStorage.setItem('maple_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        const lbl = document.getElementById('theme-toggle-label');
+        const icoWrap = document.getElementById('theme-toggle-icon-wrap');
+        if (lbl) lbl.textContent = isDark ? '라이트모드' : '다크모드';
+        if (icoWrap) icoWrap.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-3.5 h-3.5"></i>`;
+        if (window.Chart) {
+          Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+      const savedTheme = (() => {
+        try { return localStorage.getItem('maple_theme') || 'light'; } catch (_) { return 'light'; }
+      })();
+      applyTheme(savedTheme);
+      const btnThemeToggle = document.getElementById('btn-theme-toggle');
+      if (btnThemeToggle) {
+        btnThemeToggle.addEventListener('click', () => {
+          const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+          applyTheme(nextTheme);
+          if (typeof renderAll === 'function') renderAll();
+        });
+      }
+
+      async function applyInAppUpdate() {
+        showToast('최신 버전을 확인하고 있습니다...');
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.update().catch(() => {})));
+          }
+        } catch (_) {}
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', String(Date.now()));
+        window.location.replace(url.toString());
+      }
+      const btnAppUpdate = document.getElementById('btn-app-update');
+      if (btnAppUpdate) {
+        btnAppUpdate.addEventListener('click', applyInAppUpdate);
+      }
+
+      // Mouse drag & wheel horizontal scroll for header tabs
+      (function initNavTabMouseScroll() {
+        const tabBar = document.getElementById('header-nav-tabs');
+        if (!tabBar) return;
+        let isDown = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let hasDragged = false;
+
+        tabBar.addEventListener('wheel', (e) => {
+          if (tabBar.scrollWidth <= tabBar.clientWidth) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            tabBar.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+
+        tabBar.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          isDown = true;
+          hasDragged = false;
+          startX = e.pageX;
+          startScrollLeft = tabBar.scrollLeft;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 4) hasDragged = true;
+          if (hasDragged) {
+            tabBar.scrollLeft = startScrollLeft - dx;
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isDown) return;
+          isDown = false;
+          if (hasDragged) {
+            setTimeout(() => { hasDragged = false; }, 0);
+          }
+        });
+
+        tabBar.addEventListener('click', (e) => {
+          if (hasDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      })();
+
       // Init
       // PWA Setup (Manifest, Apple Touch Icon, Service Worker & Install Prompt)
       let deferredPwaPrompt = null;
@@ -7630,27 +7955,6 @@ function doPost(e) {
             mLink.rel = 'manifest';
             mLink.href = 'manifest.json';
             document.head.appendChild(mLink);
-
-            async function applyInAppUpdate() {
-              showToast('최신 버전을 확인하고 있습니다...');
-              try {
-                if ('caches' in window) {
-                  const keys = await caches.keys();
-                  await Promise.all(keys.map(k => caches.delete(k)));
-                }
-                if ('serviceWorker' in navigator) {
-                  const regs = await navigator.serviceWorker.getRegistrations();
-                  await Promise.all(regs.map(r => r.update().catch(() => {})));
-                }
-              } catch (_) {}
-              const url = new URL(window.location.href);
-              url.searchParams.set('v', String(Date.now()));
-              window.location.replace(url.toString());
-            }
-            const btnAppUpdate = document.getElementById('btn-app-update');
-            if (btnAppUpdate) {
-              btnAppUpdate.addEventListener('click', applyInAppUpdate);
-            }
 
             if ('serviceWorker' in navigator) {
               navigator.serviceWorker.register('./sw.js').catch(() => {});
