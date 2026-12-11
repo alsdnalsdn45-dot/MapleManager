@@ -476,6 +476,11 @@
           </button>
         </div>
 
+        <!-- Challengers Server Mode Toggle -->
+        <button id="btn-challengers-toggle" type="button" title="챌린저스 서버가 열렸을 때만 켜서 분리 관리하세요" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-slate-200 transition shrink-0">
+          <span id="challengers-toggle-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="challengers-toggle-label">챌린저스 OFF</span>
+        </button>
         <!-- PWA Install Button -->
         <button id="btn-theme-toggle" type="button" title="다크모드 / 라이트모드 전환" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-slate-200 transition shrink-0">
           <span id="theme-toggle-icon-wrap" class="inline-flex items-center"><i data-lucide="moon" class="w-3.5 h-3.5"></i></span>
@@ -559,11 +564,19 @@
           <span class="text-cyan-800 font-medium">메소</span>
           <span id="hint-frag-price" class="text-[11px] font-bold text-cyan-700 whitespace-nowrap">(750만)</span>
         </div>
-        <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 rounded-xl px-2.5 py-1 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 rounded-xl px-2.5 py-1 text-xs">
           <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-          <span class="font-medium text-emerald-900 whitespace-nowrap">보유 메소</span>
-          <input id="input-header-meso" type="number" min="0" step="any" value="10000000000" aria-label="현재 보유 메소" class="w-28 px-1.5 py-0.5 text-right font-bold text-emerald-950 bg-white border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+          <span id="label-header-scania-meso" class="font-semibold text-emerald-900 whitespace-nowrap">보유 메소</span>
+          <input id="input-header-meso" type="number" min="0" step="any" value="10000000000" aria-label="스카니아 보유 메소" class="w-24 sm:w-28 px-1.5 py-0.5 text-right font-bold text-emerald-950 bg-white border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
           <span id="hint-header-meso" class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">(100억)</span>
+          <span id="challengers-header-wrap" class="hidden flex-wrap items-center gap-1.5">
+            <span class="text-emerald-300 font-bold select-none">|</span>
+            <span class="font-semibold text-amber-800 whitespace-nowrap">챌린저스</span>
+            <input id="input-header-challengers-meso" type="number" min="0" step="any" value="0" aria-label="챌린저스 보유 메소" class="w-24 px-1.5 py-0.5 text-right font-bold text-amber-950 bg-white border border-amber-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
+            <span id="hint-header-challengers-meso" class="text-[11px] font-bold text-amber-700 whitespace-nowrap">(0)</span>
+            <span id="hint-header-total-meso" class="hidden text-[11px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-md whitespace-nowrap"></span>
+            <button id="btn-leap-merge-meso" type="button" title="챌린저스 보유 메소를 스카니아로 합산 이동(리프)" class="hidden px-2 py-0.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition whitespace-nowrap">리프 합산</button>
+          </span>
         </div>
         <div class="flex items-center gap-1.5 bg-violet-50 border border-violet-200/80 rounded-xl px-2.5 py-1 text-xs">
           <i data-lucide="gem" class="w-3.5 h-3.5 text-violet-600 shrink-0"></i>
@@ -866,7 +879,11 @@
             <span id="sched-char-summary" class="text-[11px] font-medium text-indigo-900">클리어 보스 합계</span>
             <span id="sched-total-meso" class="text-sm font-bold text-indigo-700 tabular-nums">0억 메소 (≈ 0원)</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div id="sched-server-wrap" class="hidden items-center gap-0.5 bg-white/90 border border-indigo-200 rounded-lg p-0.5 text-[11px] font-bold">
+              <button type="button" data-sched-server="스카니아" class="sched-server-btn px-2 py-1 rounded-md bg-sky-100 text-sky-800 transition">스카니아</button>
+              <button type="button" data-sched-server="챌린저스" class="sched-server-btn px-2 py-1 rounded-md text-slate-500 hover:text-slate-700 transition">챌린저스</button>
+            </div>
             <button id="btn-reset-sched-logged" type="button" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-semibold rounded-lg transition">
               기록 초기화
             </button>
@@ -920,9 +937,15 @@
               <p id="boss-checked-total" class="text-base font-bold text-emerald-700 mt-0.5">0억 메소 (약 0원)</p>
               <p id="boss-checked-hourly" class="text-xs text-emerald-700/80 mt-0.5">드랍 실수령 0억</p>
             </div>
-            <button id="btn-log-boss-week" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition shrink-0">
-              드랍 수익 장부에 기록
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div id="drop-server-wrap" class="hidden items-center gap-0.5 bg-white border border-emerald-200 rounded-lg p-0.5 text-[11px] font-bold">
+                <button type="button" data-drop-server="스카니아" class="drop-server-btn px-2 py-1 rounded-md bg-sky-100 text-sky-800 transition">스카니아</button>
+                <button type="button" data-drop-server="챌린저스" class="drop-server-btn px-2 py-1 rounded-md text-slate-500 hover:text-slate-700 transition">챌린저스</button>
+              </div>
+              <button id="btn-log-boss-week" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition shrink-0">
+                드랍 수익 장부에 기록
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1212,6 +1235,14 @@
                   <option value="아우룸 레기스">아우룸 레기스 (15,000 MP)</option>
                   <option value="기타 에픽던전">기타 에픽던전</option>
                 </select>
+              </div>
+            </div>
+
+            <div id="mp-server-wrap">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">거래 서버</label>
+              <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+                <button type="button" data-mp-server="스카니아" class="mp-server-btn py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-2xs transition">스카니아</button>
+                <button type="button" data-mp-server="챌린저스" class="mp-server-btn py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">챌린저스</button>
               </div>
             </div>
 
@@ -1775,6 +1806,15 @@
           </div>
         </div>
 
+        <!-- Server Selector (Meso only when Challengers ON) -->
+        <div id="tx-server-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">거래 서버</label>
+          <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-tx-server="스카니아" class="tx-server-btn py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-2xs transition">스카니아</button>
+            <button type="button" data-tx-server="챌린저스" class="tx-server-btn py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">챌린저스</button>
+          </div>
+        </div>
+
         <!-- Date & Category -->
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -2015,6 +2055,8 @@
             { id: 'd2', name: '가디언 엔젤 링 (노작)', grossMeso: 2.2, feePct: 3, checked: false }
           ],
           farmBaseline: { meso: 10000000000, frag: 200 },
+          challengersMeso: 0,
+          challengersEnabled: false,
           apiKey: '',
           defaultCharName: '',
           autoSync: true,
@@ -2110,6 +2152,8 @@
                 maplePoints: Number(parsed.maplePoints) || 0,
                 maplePointLogs: Array.isArray(parsed.maplePointLogs) ? parsed.maplePointLogs : [],
                 farmBaseline: parsed.farmBaseline || defaults.farmBaseline,
+                challengersMeso: Number(parsed.challengersMeso) || 0,
+                challengersEnabled: parsed.challengersEnabled !== undefined ? Boolean(parsed.challengersEnabled) : ((Number(parsed.challengersMeso) || 0) > 0),
                 itemPrices: (parsed.itemPrices && typeof parsed.itemPrices === 'object') ? parsed.itemPrices : {},
                 maplePoints: Number(parsed.maplePoints) || 0,
               maplePointLogs: Array.isArray(parsed.maplePointLogs) ? parsed.maplePointLogs : [],
@@ -2268,8 +2312,29 @@
         }
         const hMesoEl = document.getElementById('input-header-meso');
         const hMesoHint = document.getElementById('hint-header-meso');
+        const hChalEl = document.getElementById('input-header-challengers-meso');
+        const hChalHint = document.getElementById('hint-header-challengers-meso');
+        const hTotalHint = document.getElementById('hint-header-total-meso');
+        const btnLeap = document.getElementById('btn-leap-merge-meso');
+        const scaniaVal = Math.max(0, parseFloat(hMesoEl && hMesoEl.value) || 0);
+        const chalVal = Math.max(0, parseFloat(hChalEl && hChalEl.value) || 0);
         if (hMesoEl && hMesoHint) {
-          hMesoHint.textContent = `(${formatKoreanUnit(parseFloat(hMesoEl.value) || 0)})`;
+          hMesoHint.textContent = `(${formatKoreanUnit(scaniaVal)})`;
+        }
+        if (hChalEl && hChalHint) {
+          hChalHint.textContent = `(${formatKoreanUnit(chalVal)})`;
+        }
+        if (hTotalHint) {
+          if (chalVal > 0) {
+            hTotalHint.textContent = `총 ${formatKoreanUnit(scaniaVal + chalVal)}`;
+            hTotalHint.classList.remove('hidden');
+          } else {
+            hTotalHint.textContent = '';
+            hTotalHint.classList.add('hidden');
+          }
+        }
+        if (btnLeap) {
+          btnLeap.classList.toggle('hidden', chalVal <= 0);
         }
         const hMpEl = document.getElementById('input-header-mp');
         const hMpHint = document.getElementById('hint-header-mp');
@@ -2557,6 +2622,9 @@
         const fragBadge = (Number(rec.fragCount) || 0) > 0
           ? `<span>·</span><span class="px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-700 font-semibold">조각 ${Number(rec.fragCount).toLocaleString('ko-KR')}개</span>`
           : '';
+        const serverBadge = rec.server === '챌린저스'
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800 shrink-0 whitespace-nowrap">챌린저스</span>`
+          : '';
 
         return `
           <div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
@@ -2567,6 +2635,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 min-w-0">
                   ${badge}
+                  ${serverBadge}
                   <p class="text-sm font-semibold text-slate-900 truncate flex-1 min-w-0">${escapeHTML(rec.memo)}</p>
                 </div>
                 <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 flex-wrap">
@@ -2746,9 +2815,14 @@
         syncFarmBaselineInputs();
       }
 
-      function adjustHoldMeso(deltaRaw) {
+      function adjustHoldMeso(deltaRaw, server = '스카니아') {
         const d = Math.round(Number(deltaRaw) || 0);
         if (!d) return;
+        if (server === '챌린저스') {
+          const curChal = Math.max(0, Math.round(Number(state.challengersMeso) || 0));
+          state.challengersMeso = Math.max(0, curChal + d);
+          return;
+        }
         if (!state.farmBaseline) state.farmBaseline = { meso: 0, frag: 0 };
         let cur = Number(state.farmBaseline.meso) || 0;
         if (cur > 0 && cur < 100000) cur = Math.round(cur * EOK);
@@ -2798,6 +2872,7 @@
           }
         }
         updateKoreanUnitHints();
+        if (typeof applyChallengersVisibility === 'function') applyChallengersVisibility();
       }
 
       function updateFarmPreview() {
@@ -3413,11 +3488,16 @@
           if (rawBaseMeso > 0 && rawBaseMeso < 100000) rawBaseMeso = Math.round(rawBaseMeso * EOK);
           hMesoEl.value = rawBaseMeso;
         }
+        const hChalEl = document.getElementById('input-header-challengers-meso');
+        if (hChalEl && document.activeElement !== hChalEl) {
+          hChalEl.value = Math.max(0, Math.round(Number(state.challengersMeso) || 0));
+        }
         const hMpEl = document.getElementById('input-header-mp');
         if (hMpEl && document.activeElement !== hMpEl) {
           hMpEl.value = Math.round(Number(state.maplePoints) || 0);
         }
         updateKoreanUnitHints();
+        if (typeof applyChallengersVisibility === 'function') applyChallengersVisibility();
 
         // Scope toggle UI
         const isMonth = viewScope === 'month';
@@ -3479,6 +3559,95 @@
         if (window.lucide) lucide.createIcons();
       }
 
+      let txSelectedServer = '스카니아';
+      function setTxServer(server) {
+        txSelectedServer = server === '챌린저스' ? '챌린저스' : '스카니아';
+        document.querySelectorAll('.tx-server-btn').forEach(btn => {
+          const isMe = btn.dataset.txServer === txSelectedServer;
+          if (!isMe) {
+            btn.className = 'tx-server-btn py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+          } else if (txSelectedServer === '챌린저스') {
+            btn.className = 'tx-server-btn py-1.5 text-xs font-bold rounded-lg bg-white text-amber-700 shadow-2xs transition';
+          } else {
+            btn.className = 'tx-server-btn py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-2xs transition';
+          }
+        });
+      }
+
+      let schedSelectedServer = '스카니아';
+      function setSchedServer(server) {
+        schedSelectedServer = server === '챌린저스' ? '챌린저스' : '스카니아';
+        document.querySelectorAll('.sched-server-btn').forEach(btn => {
+          const isMe = btn.dataset.schedServer === schedSelectedServer;
+          if (!isMe) {
+            btn.className = 'sched-server-btn px-2 py-1 rounded-md text-slate-500 hover:text-slate-700 transition';
+          } else if (schedSelectedServer === '챌린저스') {
+            btn.className = 'sched-server-btn px-2 py-1 rounded-md bg-amber-100 text-amber-800 transition';
+          } else {
+            btn.className = 'sched-server-btn px-2 py-1 rounded-md bg-sky-100 text-sky-800 transition';
+          }
+        });
+      }
+
+      let dropSelectedServer = '스카니아';
+      function setDropServer(server) {
+        dropSelectedServer = server === '챌린저스' ? '챌린저스' : '스카니아';
+        document.querySelectorAll('.drop-server-btn').forEach(btn => {
+          const isMe = btn.dataset.dropServer === dropSelectedServer;
+          if (!isMe) {
+            btn.className = 'drop-server-btn px-2 py-1 rounded-md text-slate-500 hover:text-slate-700 transition';
+          } else if (dropSelectedServer === '챌린저스') {
+            btn.className = 'drop-server-btn px-2 py-1 rounded-md bg-amber-100 text-amber-800 transition';
+          } else {
+            btn.className = 'drop-server-btn px-2 py-1 rounded-md bg-sky-100 text-sky-800 transition';
+          }
+        });
+      }
+
+      function applyChallengersVisibility() {
+        const on = Boolean(state.challengersEnabled);
+        const btn = document.getElementById('btn-challengers-toggle');
+        const dot = document.getElementById('challengers-toggle-dot');
+        const lbl = document.getElementById('challengers-toggle-label');
+        if (btn) {
+          btn.className = on
+            ? 'inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-amber-300 transition shrink-0'
+            : 'inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-xl border border-slate-200 transition shrink-0';
+        }
+        if (dot) dot.className = on ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-slate-400';
+        if (lbl) lbl.textContent = on ? '챌린저스 ON' : '챌린저스 OFF';
+
+        const hdrLabel = document.getElementById('label-header-scania-meso');
+        if (hdrLabel) hdrLabel.textContent = on ? '스카니아' : '보유 메소';
+        const hdrWrap = document.getElementById('challengers-header-wrap');
+        if (hdrWrap) {
+          hdrWrap.classList.toggle('hidden', !on);
+          hdrWrap.classList.toggle('inline-flex', on);
+        }
+
+        const mpWrap = document.getElementById('mp-server-wrap');
+        if (mpWrap) mpWrap.classList.toggle('hidden', !on || mpTradeType === 'epic');
+        const schedWrap = document.getElementById('sched-server-wrap');
+        if (schedWrap) {
+          schedWrap.classList.toggle('hidden', !on);
+          schedWrap.classList.toggle('inline-flex', on);
+        }
+        const dropWrap = document.getElementById('drop-server-wrap');
+        if (dropWrap) {
+          dropWrap.classList.toggle('hidden', !on);
+          dropWrap.classList.toggle('inline-flex', on);
+        }
+        const txWrap = document.getElementById('tx-server-wrap');
+        if (txWrap) txWrap.classList.toggle('hidden', !on || !(modalType === 'meso' || modalType === 'meso_spend'));
+
+        if (!on) {
+          if (typeof setMpServer === 'function') setMpServer('스카니아');
+          setTxServer('스카니아');
+          setSchedServer('스카니아');
+          setDropServer('스카니아');
+        }
+      }
+
       function setModalType(type) {
         modalType = type;
         document.querySelectorAll('.modal-type-btn').forEach(btn => {
@@ -3499,6 +3668,8 @@
         document.getElementById('field-meso').classList.toggle('hidden', !isMesoInput);
         document.getElementById('field-minutes').classList.toggle('hidden', type !== 'meso');
         document.getElementById('field-pay').classList.toggle('hidden', isMesoInput);
+        const txServerWrap = document.getElementById('tx-server-wrap');
+        if (txServerWrap) txServerWrap.classList.toggle('hidden', !state.challengersEnabled || !isMesoInput);
         const feeWrap = document.getElementById('tx-meso-fee-wrap');
         if (feeWrap) feeWrap.classList.toggle('hidden', type !== 'meso');
         document.getElementById('tx-meso-label').textContent = type === 'meso_spend' ? '사용 메소 (기본 단위)' : '획득 메소 (기본 단위)';
@@ -3553,6 +3724,7 @@
           document.getElementById('modal-title').textContent = '내역 수정';
           document.getElementById('tx-id').value = rec.id;
           setModalType(rec.type);
+          setTxServer(rec.server || '스카니아');
           document.getElementById('tx-krw').value = rec.krw || '';
           const initFee = rec.type === 'meso' ? (Number(rec.feePct) || 0) : 0;
           const feeEl = document.getElementById('tx-meso-fee');
@@ -3573,6 +3745,7 @@
           document.getElementById('modal-title').textContent = '내역 기록';
           document.getElementById('tx-id').value = '';
           setModalType(activeTab === 'cash' ? 'spend' : 'meso');
+          setTxServer('스카니아');
           document.getElementById('tx-krw').value = '';
           document.getElementById('tx-meso').value = '';
           const feeEl = document.getElementById('tx-meso-fee');
@@ -3650,6 +3823,28 @@
         if (activeTab === 'maplepoint') renderMaplePointTab();
       });
 
+      document.getElementById('input-header-challengers-meso').addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        state.challengersMeso = isNaN(v) || v < 0 ? 0 : Math.round(v);
+        saveState();
+        updateKoreanUnitHints();
+        if (activeTab === 'maplepoint') renderMaplePointTab();
+      });
+
+      document.getElementById('btn-leap-merge-meso').addEventListener('click', () => {
+        const chal = Math.max(0, Math.round(Number(state.challengersMeso) || 0));
+        if (chal <= 0) return;
+        if (!state.farmBaseline) state.farmBaseline = { meso: 0, frag: 0 };
+        let curScania = Number(state.farmBaseline.meso) || 0;
+        if (curScania > 0 && curScania < 100000) curScania = Math.round(curScania * EOK);
+        state.farmBaseline.meso = curScania + chal;
+        state.challengersMeso = 0;
+        saveState();
+        renderAll();
+        if (window.lucide) lucide.createIcons();
+        showToast(`리프 합산 완료: 챌린저스 ${formatKoreanUnit(chal, '메소')}를 스카니아로 합쳤습니다.`);
+      });
+
       document.getElementById('input-header-mp').addEventListener('input', e => {
         const v = parseFloat(e.target.value);
         state.maplePoints = isNaN(v) || v < 0 ? 0 : Math.round(v);
@@ -3677,6 +3872,21 @@
         }
       }
 
+      let mpSelectedServer = '스카니아';
+      function setMpServer(server) {
+        mpSelectedServer = server === '챌린저스' ? '챌린저스' : '스카니아';
+        document.querySelectorAll('.mp-server-btn').forEach(btn => {
+          const isMe = btn.dataset.mpServer === mpSelectedServer;
+          if (!isMe) {
+            btn.className = 'mp-server-btn py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+          } else if (mpSelectedServer === '챌린저스') {
+            btn.className = 'mp-server-btn py-1.5 text-xs font-bold rounded-lg bg-white text-amber-700 shadow-2xs transition';
+          } else {
+            btn.className = 'mp-server-btn py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-2xs transition';
+          }
+        });
+      }
+
       function setMpTradeType(type) {
         mpTradeType = (type === 'sell' || type === 'epic') ? type : 'buy';
         const isEpic = mpTradeType === 'epic';
@@ -3694,10 +3904,12 @@
         });
         const rateWrap = document.getElementById('mp-rate-wrap');
         const epicDWrap = document.getElementById('mp-epic-dungeon-wrap');
+        const serverWrap = document.getElementById('mp-server-wrap');
         const marketMesoWrap = document.getElementById('mp-market-meso-wrap');
         const epicFields = document.getElementById('mp-epic-fields');
         if (rateWrap) rateWrap.classList.toggle('hidden', isEpic);
         if (epicDWrap) epicDWrap.classList.toggle('hidden', !isEpic);
+        if (serverWrap) serverWrap.classList.toggle('hidden', !state.challengersEnabled || isEpic);
         if (marketMesoWrap) marketMesoWrap.classList.toggle('hidden', isEpic);
         if (epicFields) epicFields.classList.toggle('hidden', !isEpic);
         if (isEpic) applyEpicDungeonDefaultMP(false);
@@ -3781,7 +3993,10 @@
         const curMP = Math.round(Number(state.maplePoints) || 0);
 
         document.getElementById('mp-kpi-balance-mp').textContent = `${curMP.toLocaleString('ko-KR')} MP`;
-        document.getElementById('mp-kpi-balance-meso').textContent = `보유 메소: ${formatKoreanUnit(rawBaseMeso, '메소')}`;
+        const chalMeso = Math.max(0, Math.round(Number(state.challengersMeso) || 0));
+        document.getElementById('mp-kpi-balance-meso').textContent = (state.challengersEnabled && chalMeso > 0)
+          ? `스카니아 ${formatKoreanUnit(rawBaseMeso)} · 챌린저스 ${formatKoreanUnit(chalMeso)} (총 ${formatKoreanUnit(rawBaseMeso + chalMeso)})`
+          : `스카니아 보유: ${formatKoreanUnit(rawBaseMeso, '메소')}`;
 
         const buys = state.maplePointLogs.filter(l => l.type === 'buy');
         const sells = state.maplePointLogs.filter(l => l.type === 'sell');
@@ -3866,6 +4081,7 @@
                   </span>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
+                      ${l.server ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${l.server === '챌린저스' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700'}">${escapeHTML(l.server)}</span>` : ''}
                       <span class="text-xs font-bold text-slate-900 tabular-nums">${formatKoreanUnit(l.mesoRaw, '메소')}</span>
                       <span class="text-[11px] font-semibold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded tabular-nums">
                         1억당 ${(Number(l.ratePerEok) || 0).toLocaleString('ko-KR')} MP${!isBuy ? ` → 실수령 ${unitNet.toLocaleString('ko-KR')} MP` : ''}
@@ -3894,6 +4110,9 @@
 
       document.querySelectorAll('.mp-type-btn').forEach(btn => {
         btn.addEventListener('click', () => setMpTradeType(btn.dataset.mpType));
+      });
+      document.querySelectorAll('.mp-server-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMpServer(btn.dataset.mpServer));
       });
       document.getElementById('mp-meso-raw').addEventListener('input', updateMpLivePreview);
       document.getElementById('mp-rate-eok').addEventListener('input', e => {
@@ -4027,6 +4246,7 @@
           id: mpLogId,
           date,
           type: mpTradeType,
+          server: mpSelectedServer,
           mesoRaw,
           mesoEok: Math.round(mesoEok * 10000) / 10000,
           ratePerEok,
@@ -4045,20 +4265,29 @@
           category: '메소마켓 · 메포',
           char: state.defaultCharName || '',
           memo: mpTradeType === 'buy'
-            ? `메소마켓 구매 (-${netMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
-            : `메소마켓 판매 (+${netMP.toLocaleString('ko-KR')} MP, 수수료 ${feeMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
+            ? `[${mpSelectedServer}] 메소마켓 구매 (-${netMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
+            : `[${mpSelectedServer}] 메소마켓 판매 (+${netMP.toLocaleString('ko-KR')} MP, 수수료 ${feeMP.toLocaleString('ko-KR')} MP)${memo ? ' · ' + memo : ''}`
         });
 
         if (applyBal) {
           if (!state.farmBaseline) state.farmBaseline = { meso: 0, frag: 0 };
           let curMeso = Number(state.farmBaseline.meso) || 0;
           if (curMeso > 0 && curMeso < 100000) curMeso = Math.round(curMeso * EOK);
+          const curChal = Math.max(0, Math.round(Number(state.challengersMeso) || 0));
           const curMP = Number(state.maplePoints) || 0;
           if (mpTradeType === 'buy') {
-            state.farmBaseline.meso = curMeso + mesoRaw;
+            if (mpSelectedServer === '챌린저스') {
+              state.challengersMeso = curChal + mesoRaw;
+            } else {
+              state.farmBaseline.meso = curMeso + mesoRaw;
+            }
             state.maplePoints = Math.max(0, curMP - netMP);
           } else {
-            state.farmBaseline.meso = Math.max(0, curMeso - mesoRaw);
+            if (mpSelectedServer === '챌린저스') {
+              state.challengersMeso = Math.max(0, curChal - mesoRaw);
+            } else {
+              state.farmBaseline.meso = Math.max(0, curMeso - mesoRaw);
+            }
             state.maplePoints = curMP + netMP;
           }
         }
@@ -4091,10 +4320,18 @@
             if (revCoinMeso > 0) adjustHoldMeso(-revCoinMeso);
             if ((Number(log.fragCount) || 0) > 0) adjustHoldFrag(-Number(log.fragCount));
           } else if (log.type === 'buy') {
-            state.farmBaseline.meso = Math.max(0, curMeso - (Number(log.mesoRaw) || 0));
+            if (log.server === '챌린저스') {
+              state.challengersMeso = Math.max(0, (Number(state.challengersMeso) || 0) - (Number(log.mesoRaw) || 0));
+            } else {
+              state.farmBaseline.meso = Math.max(0, curMeso - (Number(log.mesoRaw) || 0));
+            }
             state.maplePoints = curMP + (Number(log.netMP) || 0);
           } else {
-            state.farmBaseline.meso = curMeso + (Number(log.mesoRaw) || 0);
+            if (log.server === '챌린저스') {
+              state.challengersMeso = Math.max(0, (Number(state.challengersMeso) || 0) + (Number(log.mesoRaw) || 0));
+            } else {
+              state.farmBaseline.meso = curMeso + (Number(log.mesoRaw) || 0);
+            }
             state.maplePoints = Math.max(0, curMP - (Number(log.netMP) || 0));
           }
         }
@@ -4179,7 +4416,8 @@
           memo = `${memo} (수수료 ${feePct}% 차감)`;
         }
 
-        const payload = { id: id || ('r_' + Date.now()), type: modalType, date, krw, meso, ...(feePct > 0 ? { grossMeso, feePct } : {}), ...(fragCount > 0 ? { fragCount } : {}), category, char: charName, pay, mins, memo };
+        const recServer = isMesoType ? txSelectedServer : '';
+        const payload = { id: id || ('r_' + Date.now()), type: modalType, ...(recServer ? { server: recServer } : {}), date, krw, meso, ...(feePct > 0 ? { grossMeso, feePct } : {}), ...(fragCount > 0 ? { fragCount } : {}), category, char: charName, pay, mins, memo };
         const newMesoDelta = modalType === 'meso' ? Math.round(meso * EOK) : (modalType === 'meso_spend' ? -Math.round(meso * EOK) : 0);
         if (id) {
           const idx = state.records.findIndex(r => r.id === id);
@@ -4188,14 +4426,20 @@
             const oldMesoDelta = oldRec.type === 'meso'
               ? Math.round((Number(oldRec.meso) || 0) * EOK)
               : (oldRec.type === 'meso_spend' ? -Math.round((Number(oldRec.meso) || 0) * EOK) : 0);
-            adjustHoldMeso(newMesoDelta - oldMesoDelta);
+            const oldServer = oldRec.server || '스카니아';
+            if (oldServer === (recServer || '스카니아')) {
+              adjustHoldMeso(newMesoDelta - oldMesoDelta, recServer || '스카니아');
+            } else {
+              adjustHoldMeso(-oldMesoDelta, oldServer);
+              adjustHoldMeso(newMesoDelta, recServer || '스카니아');
+            }
             adjustHoldFrag(fragCount - (Number(oldRec.fragCount) || 0));
             state.records[idx] = payload;
           }
           showToast('기록이 수정되었습니다.');
         } else {
           state.records.push(payload);
-          adjustHoldMeso(newMesoDelta);
+          adjustHoldMeso(newMesoDelta, recServer || '스카니아');
           if (fragCount > 0) adjustHoldFrag(fragCount);
           showToast('새 내역이 기록되었습니다.');
         }
@@ -4221,10 +4465,10 @@
         } else if (btn.dataset.action === 'delete') {
           openConfirm('내역 삭제', `"${rec.memo}" 내역을 삭제할까요?`, () => {
             if (rec.type === 'meso') {
-              adjustHoldMeso(-Math.round((Number(rec.meso) || 0) * EOK));
+              adjustHoldMeso(-Math.round((Number(rec.meso) || 0) * EOK), rec.server || '스카니아');
               if ((Number(rec.fragCount) || 0) > 0) adjustHoldFrag(-Number(rec.fragCount));
             } else if (rec.type === 'meso_spend') {
-              adjustHoldMeso(Math.round((Number(rec.meso) || 0) * EOK));
+              adjustHoldMeso(Math.round((Number(rec.meso) || 0) * EOK), rec.server || '스카니아');
             }
             state.records = state.records.filter(r => r.id !== rec.id);
             saveState();
@@ -4267,6 +4511,7 @@
         state.records.push({
           id: 'r_' + Date.now(),
           type: 'meso',
+          server: dropSelectedServer,
           date,
           krw: 0,
           meso: totalMeso,
@@ -4274,9 +4519,9 @@
           char: charLabel,
           pay: '',
           mins: 0,
-          memo: `보스 드랍 판매: ${desc}`
+          memo: `${dropSelectedServer === '챌린저스' ? '[챌린저스] ' : ''}보스 드랍 판매: ${desc}`
         });
-        adjustHoldMeso(Math.round(totalMeso * EOK));
+        adjustHoldMeso(Math.round(totalMeso * EOK), dropSelectedServer);
         saveState();
         renderAll();
         showToast(`보스 드랍 실수령 ${formatMeso(totalMeso)}이 장부·보유 메소에 반영되었습니다.`);
@@ -6928,6 +7173,7 @@
           state.records.push({
             id: 'r_sched_m_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             type: 'meso',
+            server: schedSelectedServer,
             date: todayStr,
             krw: 0,
             meso: mTotal,
@@ -6935,7 +7181,7 @@
             char: profile.charName || '본캐',
             pay: '',
             mins: 0,
-            memo: `월간 보스 완료 (${monthlyList.map(b => b.name).join(', ')})`
+            memo: `${schedSelectedServer === '챌린저스' ? '[챌린저스] ' : ''}월간 보스 완료 (${monthlyList.map(b => b.name).join(', ')})`
           });
         }
 
@@ -6945,6 +7191,7 @@
           state.records.push({
             id: 'r_sched_w_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             type: 'meso',
+            server: schedSelectedServer,
             date: todayStr,
             krw: 0,
             meso: wTotal,
@@ -6952,14 +7199,14 @@
             char: profile.charName || '본캐',
             pay: '',
             mins: 0,
-            memo: `주간 보스 완료 (${weeklyList.map(b => b.name).join(', ')})`
+            memo: `${schedSelectedServer === '챌린저스' ? '[챌린저스] ' : ''}주간 보스 완료 (${weeklyList.map(b => b.name).join(', ')})`
           });
         }
 
         bossList.forEach(b => {
           state.schedLoggedBosses[getBossLogKey(profile.charName, b)] = todayStr;
         });
-        if (grandTotal > 0) adjustHoldMeso(Math.round(grandTotal * EOK));
+        if (grandTotal > 0) adjustHoldMeso(Math.round(grandTotal * EOK), schedSelectedServer);
         saveState();
         renderAll();
         renderSchedulerSection();
@@ -8215,6 +8462,22 @@ function doPost(e) {
           }
         }, true);
       })();
+
+      document.getElementById('btn-challengers-toggle').addEventListener('click', () => {
+        state.challengersEnabled = !state.challengersEnabled;
+        saveState();
+        renderAll();
+        showToast(state.challengersEnabled ? '챌린저스 서버 분리 관리가 켜졌습니다.' : '챌린저스 서버 표시를 숨겼습니다.');
+      });
+      document.querySelectorAll('.tx-server-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTxServer(btn.dataset.txServer));
+      });
+      document.querySelectorAll('.sched-server-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSchedServer(btn.dataset.schedServer));
+      });
+      document.querySelectorAll('.drop-server-btn').forEach(btn => {
+        btn.addEventListener('click', () => setDropServer(btn.dataset.dropServer));
+      });
 
       // Init
       // PWA Setup (Manifest, Apple Touch Icon, Service Worker & Install Prompt)
