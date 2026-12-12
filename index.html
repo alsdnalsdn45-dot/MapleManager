@@ -8566,6 +8566,15 @@ function doPost(e) {
       let eventsFetchPromise = null;
       let eventsAutoTried = false;
 
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       function formatEventDateKST(isoStr) {
         if (!isoStr) return '-';
         const d = new Date(isoStr);
@@ -8715,7 +8724,7 @@ function doPost(e) {
         if (window.lucide) lucide.createIcons();
 
         // Auto-fetch once when entering tab if cache is empty or older than 6 hours
-        const fetchedTime = cached.fetchedAt ? new Date(cached.fetchedAt.replace(' ', 'T')).getTime() : 0;
+        const fetchedTime = Number(cached.fetchedAtMs) || 0;
         const stale = !cached.items.length || isNaN(fetchedTime) || (Date.now() - fetchedTime > 6 * 60 * 60 * 1000);
         if (hasKey && stale && !eventsAutoTried && !eventsFetchPromise) {
           eventsAutoTried = true;
@@ -8739,7 +8748,7 @@ function doPost(e) {
             const data = await nexonFetch('/maplestory/v1/notice-event');
             const list = Array.isArray(data && data.event_notice) ? data.event_notice : [];
             const nowKst = formatEventDateKST(new Date().toISOString());
-            state.cachedEvents = { items: list, fetchedAt: nowKst };
+            state.cachedEvents = { items: list, fetchedAt: nowKst, fetchedAtMs: Date.now() };
             saveState(true);
             if (activeTab === 'events') renderEventsTab();
             if (!silent) showToast(`진행 중인 이벤트 ${list.length}건을 불러왔습니다.`);
